@@ -2,7 +2,7 @@
 
 Amusant is an innovative, enterprise-grade web application designed to automate and audit the data collection process from electronic gaming machine counters. By integrating Artificial Intelligence (AI) for advanced visual data extraction, the system eliminates manual entry errors, accelerates daily operations, and ensures flawless audit trails for casino room compliance.
 
-## 🚀 Overview & Technical Flow
+##  Overview & Technical Flow
 
 The system operates under a secure, structured workflow designed for auditors and administrators:
 1. **Authentication & Role Detection:** Users log in securely; the system dynamically identifies their role and granular permissions.
@@ -13,7 +13,7 @@ The system operates under a secure, structured workflow designed for auditors an
 
 ---
 
-## 🛠️ Tech Stack
+##  Tech Stack
 
 * **Backend Framework:** Django / Django REST Framework (DRF)
 * **Database:** PostgreSQL (Robust, ACID-compliant relational data and JSONB storage)
