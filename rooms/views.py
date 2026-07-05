@@ -2,7 +2,7 @@ from django.shortcuts import render
 from rest_framework import viewsets
 from rest_framework.permissions import IsAuthenticated
 from django.db.models import Count
-from .models import Sala, TipoMaquina, Tragamonedas
+from .models import Sala, TipoMaquina, Tragamonedas, AsignacionSalaUsuario
 from .serializers import SalaSerializer, TipoMaquinaSerializer, TragamonedasSerializer
 
 # Create your views here.
@@ -12,7 +12,25 @@ class SalaViewSet(viewsets.ModelViewSet):
     serializer_class = SalaSerializer
 
     def get_queryset(self):
-        return Sala.objects.annotate(total_maquinas=Count('tragamonedas')).order_by('id')
+        
+        user = self.request.user    #We captured the logged-in user
+
+        user_role = user.role.upper() if user.role else ""
+
+        #mis_asignaciones = AsignacionSalaUsuario.objects.filter(usuario=user)
+        #print(f"--- DIAGNÓSTICO: Usuario '{user.username}' tiene {mis_asignaciones.count()} asignaciones en BD ---")
+
+        queryset = Sala.objects.annotate(total_maquinas=Count('maquinas')).order_by('nombre')
+
+        if user_role == 'ADMIN':
+            return queryset
+        
+        elif user_role == 'AUDITOR':
+            return queryset.filter(asignaciones_usuarios__usuario=user)
+        
+        return Sala.objects.none()  # Return an empty queryset for other roles
+    
+
     
 class TipoMaquinaViewSet(viewsets.ModelViewSet):
     #requires jwt token

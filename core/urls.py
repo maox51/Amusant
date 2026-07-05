@@ -22,4 +22,6 @@ urlpatterns = [
 
     path('api/auth/', include('authentication.urls')),
     path('api/rooms/', include('rooms.urls')),
+
+    path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
 ]
