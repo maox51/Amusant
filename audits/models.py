@@ -22,11 +22,6 @@ class RegistroAuditoria(models.Model):
         help_text= "Fecha y hora en que se tomaron los contadores"
     )
 
-    #photographic evidence
-    fotografia = models.ImageField(
-        upload_to='auditorias/fotos/%Y/%m/%d/',
-        help_text="Ruta de la fotografía almacenada en el servidor"
-    )
 
     coin_in = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
         
@@ -51,4 +46,24 @@ class RegistroAuditoria(models.Model):
         ordering = ['-fecha_hora']
 
     def __str__(self):
-        return f"Auditoría de #{self.id} - Máquina: {self.maquina.numero_maquina}  {self.fecha_hora.strftime('%Y-%m-%d %H:%M:%S')}"
+        return f"Auditoría de #{self.id} - Máquina: {self.maquina.numero_maquina}"
+    
+class FotoAuditoria(models.Model):
+    auditoria = models.ForeignKey(
+        RegistroAuditoria,
+        on_delete=models.CASCADE,
+        related_name='fotos',
+        help_text="Auditoría a la que pertenece la foto"
+    )
+    imgen = models.ImageField(
+        upload_to='auditorias/fotos/%Y/%m/%d/',
+        help_text="Foto de la auditoría"
+    )
+    fecha_subida = models.DateTimeField(
+        auto_now_add=True,
+    )
+
+    class Meta:
+        verbose_name = "Foto de Auditoría"
+        verbose_name_plural = "Fotos de Auditoría"
+       
