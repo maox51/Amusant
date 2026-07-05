@@ -1,4 +1,5 @@
 from django.db import models
+from django.conf import settings
 
 # Create your models here.
 class Sala(models.Model):
@@ -67,3 +68,27 @@ class Tragamonedas(models.Model):
 
     def __str__(self):
         return f"{self.numero_maquina} - {self.tipo_maquina.nombre} - {self.sala.nombre}"
+    
+class AsignacionSalaUsuario(models.Model):
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='asignaciones_sala',
+        help_text="Usuario asignado a la sala"
+    )
+    sala = models.ForeignKey(
+        Sala,
+        on_delete=models.CASCADE,
+        related_name='asignaciones_usuarios',
+        help_text="Sala a la que tiene acceso el usuario",
+    )
+    fecha_asignacion = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Asignación de Sala a Usuario"
+        verbose_name_plural = "Asignaciones de Salas a Usuarios"
+        unique_together = ('usuario', 'sala')
+        ordering = ['-fecha_asignacion']
+
+    def __str__(self):
+        return f"{self.usuario.username} asignado a {self.sala.nombre}"
