@@ -1,17 +1,21 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LoginScreen from './features/auth/components/LoginScreen';
 import RoomSelector from './features/rooms/components/RoomSelector';
+import MachineList from './features/rooms/components/MachineList';
 import './index.css';
 
 const MainAppContent: React.FC = () => {
   const { isAuthenticated, loading, logout, user } = useAuth();
+  
+  // Estado para controlar en qué pantalla del flujo operativo se encuentra el encargado
+  const [selectedRoomId, setSelectedRoomId] = useState<number | null>(null);
+  const [selectedMachineId, setSelectedMachineId] = useState<number | null>(null);
 
   if (loading) {
     return <div className="login-wrapper">Cargando módulos de seguridad...</div>;
   }
 
-  // If you are not authenticated, React locks the system and displays the login prompt imperatively.
   if (!isAuthenticated) {
     return <LoginScreen />;
   }
@@ -25,17 +29,27 @@ const MainAppContent: React.FC = () => {
             Bienvenido, <strong>{user?.first_name || user?.username}</strong> ({user?.role})
           </p>
         </div>
-        <button 
-          onClick={logout}
-          style={{ padding: '8px 16px', backgroundColor: '#ef5350', border: 'none', borderRadius: '4px', color: 'white', cursor: 'pointer' }}
-        >
+        <button onClick={logout} style={{ padding: '8px 16px', backgroundColor: '#ef5350', border: 'none', borderRadius: '4px', color: 'white', cursor: 'pointer' }}>
           Cerrar Sesión
         </button>
       </div>
       <hr style={{ borderColor: '#2e344a', margin: '2rem 0' }} />
       
-      
-      <RoomSelector onSelectRoom={(id) => console.log('Sala ID:', id)} />
+      {/* FLUJO DINÁMICO DE PANTALLAS */}
+      {!selectedRoomId ? (
+        // Pantalla 1: Selección de Sala
+        <RoomSelector onSelectRoom={(id) => setSelectedRoomId(id)} />
+      ) : (
+        // Pantalla 2: Listado de Máquinas de la sala elegida
+        <MachineList 
+          roomId={selectedRoomId} 
+          onBack={() => setSelectedRoomId(null)} 
+          onSelectMachine={(machineId) => {
+            console.log("Máquina seleccionada para lectura:", machineId);
+            setSelectedMachineId(machineId);
+          }}
+        />
+      )}
     </main>
   );
 };
