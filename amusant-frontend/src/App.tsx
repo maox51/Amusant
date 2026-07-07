@@ -1,31 +1,50 @@
-import { useState } from 'react';
+import React from 'react';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import LoginScreen from './features/auth/components/LoginScreen';
 import RoomSelector from './features/rooms/components/RoomSelector';
-import './App.css'; // Mantiene los estilos base por ahora
+import './index.css';
 
-function App() {
-  const [selectedRoomId, setSelectedRoomId] = useState<number | null>(null);
+const MainAppContent: React.FC = () => {
+  const { isAuthenticated, loading, logout, user } = useAuth();
 
-  const handleRoomSelect = (roomId: number) => {
-    console.log(`Sala seleccionada en el componente App: ${roomId}`);
-    setSelectedRoomId(roomId);
-    // Aquí es donde el flujo avanzará: cuando se seleccione la sala,
-    // React ocultará este selector y mostrará las máquinas de esa sala.
-  };
+  if (loading) {
+    return <div className="login-wrapper">Cargando módulos de seguridad...</div>;
+  }
+
+  // If you are not authenticated, React locks the system and displays the login prompt imperatively.
+  if (!isAuthenticated) {
+    return <LoginScreen />;
+  }
 
   return (
     <main style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }}>
-      <h1>Sistema de Gestión Amusant</h1>
-      <hr />
-      
-      {/* Renderizamos nuestro componente modular */}
-      <RoomSelector onSelectRoom={handleRoomSelect} />
-      
-      {selectedRoomId && (
-        <div style={{ marginTop: '1.5rem', color: '#4caf50' }}>
-          <strong>✓ Estado de flujo:</strong> Sala ID {selectedRoomId} guardada en el estado de React.
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div>
+          <h1>Sistema de Gestión Amusant</h1>
+          <p style={{ color: '#8a8f9e', margin: 0 }}>
+            Bienvenido, <strong>{user?.first_name || user?.username}</strong> ({user?.role})
+          </p>
         </div>
-      )}
+        <button 
+          onClick={logout}
+          style={{ padding: '8px 16px', backgroundColor: '#ef5350', border: 'none', borderRadius: '4px', color: 'white', cursor: 'pointer' }}
+        >
+          Cerrar Sesión
+        </button>
+      </div>
+      <hr style={{ borderColor: '#2e344a', margin: '2rem 0' }} />
+      
+      
+      <RoomSelector onSelectRoom={(id) => console.log('Sala ID:', id)} />
     </main>
+  );
+};
+
+function App() {
+  return (
+    <AuthProvider>
+      <MainAppContent />
+    </AuthProvider>
   );
 }
 
