@@ -43,10 +43,14 @@ class TragamonedasViewSet(viewsets.ModelViewSet):
     serializer_class = TragamonedasSerializer
 
     def get_queryset(self):
-        queryset = Tragamonedas.objects.select_related('tipo_maquina', 'sala').all()
+        user = self.request.user
+        queryset = Tragamonedas.objects.select_related('tipo_maquina', 'sala')
 
-        sala_id = self.request.query_params.get('sala_id')
-        if sala_id is not None:
+        sala_id = self.request.query_params.get('sala')
+        if sala_id:
             queryset = queryset.filter(sala_id=sala_id)
 
-        return queryset
+        if user.role.upper() == 'ADMIN':
+            return queryset
+
+        return queryset.filter(sala__asignaciones__usuario=user)

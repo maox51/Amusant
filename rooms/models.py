@@ -36,8 +36,7 @@ class Tragamonedas(models.Model):
     ]
 
     numero_maquina = models.CharField(
-        max_length=50,
-        unique=True,
+        max_length=10,
         help_text="Identificador de la máquina tragamonedas"
     )
 
@@ -62,6 +61,13 @@ class Tragamonedas(models.Model):
     fecha_registro = models.DateTimeField(auto_now_add=True)
 
     class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['sala', 'numero_maquina'], 
+                name='unique_maquina_por_sala'
+            )
+        ]
+
         verbose_name = "Tragamonedas"
         verbose_name_plural = "Tragamonedas"
         ordering = ['numero_maquina']
