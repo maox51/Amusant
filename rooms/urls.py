@@ -6,7 +6,7 @@ from .views import SalaViewSet, TipoMaquinaViewSet, TragamonedasViewSet
 router = DefaultRouter()
 router.register(r'salas', SalaViewSet, basename='salas')
 router.register(r'tipo_maquinas', TipoMaquinaViewSet, basename='tipo_maquinas')
-router.register(r'tragamonedas', TragamonedasViewSet, basename='tragamonedas')
+router.register(r'maquinas', TragamonedasViewSet, basename='tragamonedas')
 
 urlpatterns = [
     path('', include(router.urls)),
