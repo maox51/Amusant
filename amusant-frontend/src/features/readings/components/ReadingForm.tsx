@@ -1,4 +1,5 @@
 import React from 'react';
+import toast from 'react-hot-toast'; // Importamos toast
 import { useCaptureReading } from '../hooks/useCaptureReading';
 
 interface ReadingFormProps {
@@ -15,7 +16,10 @@ const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess 
     observaciones, setObservaciones,
     images, handleImageChange, removeImage,
     loading, error, handleSubmitReading
-  } = useCaptureReading(machineId, onSuccess);
+  } = useCaptureReading(machineId, async () => {
+    toast.success('✓ Lectura y evidencias guardadas con éxito', { duration: 4000 });
+    onSuccess();
+  });
 
   return (
     <div className="capture-container">
@@ -24,7 +28,7 @@ const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess 
       </button>
 
       <h2 style={{ marginTop: 0 }}>Registro de Contadores</h2>
-      <p style={{ color: '#8a8f9e', marginBottom: '24px' }}>
+      <p style={{ color: 'var(--text-muted)', marginBottom: '24px' }}>
         Ingrese con precisión los valores de los contadores e inserte las evidencias fotográficas.
       </p>
 
@@ -79,18 +83,19 @@ const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess 
             <textarea
               id="observaciones"
               className="form-control"
-              placeholder="Ej: El validador de billetes parpadea o la pantalla presenta líneas tenues..."
+              placeholder="Ej: Cristal de contadores con rayones leves..."
               value={observaciones}
               onChange={(e) => setObservaciones(e.target.value)}
               disabled={loading}
             />
           </div>
 
+          {/* Carga de Imágenes con Previsualización Real */}
           <div className="form-group full-width">
-            <label>Evidencias Fotográficas de Contadores</label>
+            <label>Evidencias Fotográficas</label>
             <div className="file-upload-zone" onClick={() => document.getElementById('file-input')?.click()}>
-              <span style={{ fontSize: '24px' }}>📸</span>
-              <p>Haga clic para adjuntar imágenes de soporte</p>
+              <span style={{ fontSize: '28px' }}>📸</span>
+              <p>Tocar aquí para tomar o adjuntar fotografías</p>
               <input
                 id="file-input"
                 type="file"
@@ -103,13 +108,20 @@ const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess 
               />
             </div>
 
-            {/* Listado de Archivos Seleccionados */}
+            {/* Galería de Miniautras / Thumbnails en Vivo */}
             {images.length > 0 && (
-              <div className="preview-images-container">
+              <div className="preview-gallery">
                 {images.map((file, idx) => (
-                  <div key={idx} className="image-preview-badge">
-                    📄 {file.name.substring(0, 15)}...
-                    <button type="button" onClick={() => removeImage(idx)} disabled={loading}>✕</button>
+                  <div key={idx} className="image-preview-card">
+                    <img src={URL.createObjectURL(file)} alt={`Foto ${idx + 1}`} />
+                    <button 
+                      type="button" 
+                      className="btn-remove-img"
+                      onClick={() => removeImage(idx)} 
+                      disabled={loading}
+                    >
+                      ✕
+                    </button>
                   </div>
                 ))}
               </div>
@@ -120,7 +132,7 @@ const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess 
         <button 
           type="submit" 
           className="btn-login" 
-          style={{ marginTop: '24px', backgroundColor: '#4caf50' }} 
+          style={{ marginTop: '24px', background: 'linear-gradient(135deg, #10b981, #059669)' }} 
           disabled={loading}
         >
           {loading ? 'Guardando Registro en Servidor...' : 'Finalizar y Guardar Lectura'}

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LoginScreen from './features/auth/components/LoginScreen';
 import RoomSelector from './features/rooms/components/RoomSelector';
@@ -70,6 +71,18 @@ const MainAppContent: React.FC = () => {
 function App() {
   return (
     <AuthProvider>
+      {/* Contenedor global de toasts con estilo dark mode */}
+      <Toaster 
+        position="top-right"
+        toastOptions={{
+          style: {
+            background: '#1a1d29',
+            color: '#f5f6fa',
+            border: '1px solid #2e344a',
+            borderRadius: '8px',
+          },
+        }}
+      />
       <MainAppContent />
     </AuthProvider>
   );
