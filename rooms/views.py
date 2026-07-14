@@ -53,4 +53,8 @@ class TragamonedasViewSet(viewsets.ModelViewSet):
         if user.role.upper() == 'ADMIN':
             return queryset
 
-        return queryset.filter(sala__asignaciones__usuario=user)
+        salas_asignadas_ids = AsignacionSalaUsuario.objects.filter(
+        ).values_list('sala_id', flat=True)
+
+        # Retornamos únicamente las máquinas de esas salas
+        return queryset.filter(sala_id__in=salas_asignadas_ids)
