@@ -27,7 +27,7 @@ const MachineList: React.FC<MachineListProps> = ({ roomId, onBack, onSelectMachi
           <div 
             key={machine.id} 
             className="machine-card"
-            onClick={() => machine.estado === 'ACTIVA' && onSelectMachine(machine.id)}
+            onClick={() => machine.estado.toUpperCase() === 'ACTIVO' && onSelectMachine(machine.id)}
             style={{ opacity: machine.estado !== 'ACTIVA' ? 0.6 : 1 }}
           >
             {/* Ícono representativo de Tragamonedas */}

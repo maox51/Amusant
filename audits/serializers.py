@@ -5,7 +5,7 @@ from rooms.models import Tragamonedas
 class FotoAuditoriaSerializer(serializers.ModelSerializer):
     class Meta:
         model = FotoAuditoria
-        fields = [ 'id', 'imagen', 'fecha_subida']
+        fields = [ 'id', 'imgen', 'fecha_subida']
 
 class RegistroAuditoriaSerializer(serializers.ModelSerializer):
     fotos = FotoAuditoriaSerializer(many=True, read_only=True)

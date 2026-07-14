@@ -3,12 +3,12 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import LoginScreen from './features/auth/components/LoginScreen';
 import RoomSelector from './features/rooms/components/RoomSelector';
 import MachineList from './features/rooms/components/MachineList';
+import ReadingForm from './features/readings/components/ReadingForm';
 import './index.css';
 
 const MainAppContent: React.FC = () => {
   const { isAuthenticated, loading, logout, user } = useAuth();
   
-  // Estado para controlar en qué pantalla del flujo operativo se encuentra el encargado
   const [selectedRoomId, setSelectedRoomId] = useState<number | null>(null);
   const [selectedMachineId, setSelectedMachineId] = useState<number | null>(null);
 
@@ -18,6 +18,23 @@ const MainAppContent: React.FC = () => {
 
   if (!isAuthenticated) {
     return <LoginScreen />;
+  }
+
+  // MANEJO DE FLUJO OPERATIVO DE TRES NIVELES
+  if (selectedRoomId && selectedMachineId) {
+    // Pantalla 3: Formulario de Registro de la máquina elegida
+    return (
+      <main style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }}>
+        <ReadingForm 
+          machineId={selectedMachineId}
+          onBack={() => setSelectedMachineId(null)}
+          onSuccess={() => {
+            alert("✓ Lectura y evidencias guardadas con éxito en el servidor.");
+            setSelectedMachineId(null); // Regresa al listado de máquinas para continuar el turno
+          }}
+        />
+      </main>
+    );
   }
 
   return (
@@ -35,7 +52,6 @@ const MainAppContent: React.FC = () => {
       </div>
       <hr style={{ borderColor: '#2e344a', margin: '2rem 0' }} />
       
-      {/* FLUJO DINÁMICO DE PANTALLAS */}
       {!selectedRoomId ? (
         // Pantalla 1: Selección de Sala
         <RoomSelector onSelectRoom={(id) => setSelectedRoomId(id)} />
@@ -44,10 +60,7 @@ const MainAppContent: React.FC = () => {
         <MachineList 
           roomId={selectedRoomId} 
           onBack={() => setSelectedRoomId(null)} 
-          onSelectMachine={(machineId) => {
-            console.log("Máquina seleccionada para lectura:", machineId);
-            setSelectedMachineId(machineId);
-          }}
+          onSelectMachine={(machineId) => setSelectedMachineId(machineId)}
         />
       )}
     </main>

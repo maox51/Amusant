@@ -30,7 +30,7 @@ class LecturaMaquinaViewSet(viewsets.ModelViewSet):
         lectura = serializer.save(usuario=request.user)
 
         fotos_a_crear = [
-            FotoAuditoria(auditoria=lectura, imagen=foto) for foto in fotos_subidas
+            FotoAuditoria(auditoria=lectura, imgen=foto) for foto in fotos_subidas
         ]
         if fotos_a_crear:
             FotoAuditoria.objects.bulk_create(fotos_a_crear)
