@@ -5,11 +5,16 @@ import LoginScreen from './features/auth/components/LoginScreen';
 import RoomSelector from './features/rooms/components/RoomSelector';
 import MachineList from './features/rooms/components/MachineList';
 import ReadingForm from './features/readings/components/ReadingForm';
+import UserManagement from './features/admin/components/userManagement';
 import './index.css';
 
 const MainAppContent: React.FC = () => {
   const { isAuthenticated, loading, logout, user } = useAuth();
   
+  // Estado para la pestaña activa (Operaciones vs Administración)
+  const [activeTab, setActiveTab] = useState<'OPERATIONS' | 'USERS'>('OPERATIONS');
+
+  // Estados del flujo operativo
   const [selectedRoomId, setSelectedRoomId] = useState<number | null>(null);
   const [selectedMachineId, setSelectedMachineId] = useState<number | null>(null);
 
@@ -21,48 +26,100 @@ const MainAppContent: React.FC = () => {
     return <LoginScreen />;
   }
 
-  // MANEJO DE FLUJO OPERATIVO DE TRES NIVELES
-  if (selectedRoomId && selectedMachineId) {
-    // Pantalla 3: Formulario de Registro de la máquina elegida
-    return (
-      <main style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }}>
-        <ReadingForm 
-          machineId={selectedMachineId}
-          onBack={() => setSelectedMachineId(null)}
-          onSuccess={() => {
-            alert("✓ Lectura y evidencias guardadas con éxito en el servidor.");
-            setSelectedMachineId(null); // Regresa al listado de máquinas para continuar el turno
-          }}
-        />
-      </main>
-    );
-  }
+  const isAdmin = user?.role?.toUpperCase() === 'ADMIN';
 
   return (
-    <main style={{ padding: '2rem', maxWidth: '1200px', margin: '0 auto' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+    <main style={{ padding: '1.5rem 2rem', maxWidth: '1200px', margin: '0 auto' }}>
+      {/* BARRA SUPERIOR / NAVBAR */}
+      <header className="admin-header" style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '16px', marginBottom: '24px' }}>
         <div>
-          <h1>Sistema de Gestión Amusant</h1>
-          <p style={{ color: '#8a8f9e', margin: 0 }}>
-            Bienvenido, <strong>{user?.first_name || user?.username}</strong> ({user?.role})
+          <h1 style={{ margin: 0, fontSize: '22px' }}>Amusant System</h1>
+          <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '13px' }}>
+            Usuario: <strong>{user?.first_name || user?.username}</strong> 
+            <span className={`role-badge ${user?.role?.toLowerCase()}`} style={{ marginLeft: '8px' }}>
+              {user?.role}
+            </span>
           </p>
         </div>
-        <button onClick={logout} style={{ padding: '8px 16px', backgroundColor: '#ef5350', border: 'none', borderRadius: '4px', color: 'white', cursor: 'pointer' }}>
-          Cerrar Sesión
-        </button>
-      </div>
-      <hr style={{ borderColor: '#2e344a', margin: '2rem 0' }} />
-      
-      {!selectedRoomId ? (
-        // Pantalla 1: Selección de Sala
-        <RoomSelector onSelectRoom={(id) => setSelectedRoomId(id)} />
+
+        {/* Pestañas de Navegación Exclusivas para ADMIN */}
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+          {isAdmin && (
+            <div style={{ background: 'rgba(15, 23, 42, 0.6)', padding: '4px', borderRadius: '8px', border: '1px solid var(--border-color)', display: 'flex', gap: '4px' }}>
+              <button 
+                onClick={() => { setActiveTab('OPERATIONS'); setSelectedMachineId(null); }}
+                style={{
+                  padding: '8px 16px',
+                  borderRadius: '6px',
+                  border: 'none',
+                  background: activeTab === 'OPERATIONS' ? 'var(--primary)' : 'transparent',
+                  color: 'white',
+                  cursor: 'pointer',
+                  fontWeight: 600,
+                  fontSize: '13px'
+                }}
+              >
+                🎰 Salas y Máquinas
+              </button>
+              <button 
+                onClick={() => setActiveTab('USERS')}
+                style={{
+                  padding: '8px 16px',
+                  borderRadius: '6px',
+                  border: 'none',
+                  background: activeTab === 'USERS' ? 'var(--primary)' : 'transparent',
+                  color: 'white',
+                  cursor: 'pointer',
+                  fontWeight: 600,
+                  fontSize: '13px'
+                }}
+              >
+                👥 Gestión Usuarios
+              </button>
+            </div>
+          )}
+
+          <button 
+            onClick={logout} 
+            style={{ 
+              padding: '8px 16px', 
+              backgroundColor: 'rgba(244, 63, 94, 0.15)', 
+              border: '1px solid rgba(244, 63, 94, 0.3)', 
+              borderRadius: '6px', 
+              color: 'var(--danger)', 
+              cursor: 'pointer',
+              fontWeight: 600,
+              fontSize: '13px'
+            }}
+          >
+            Cerrar Sesión
+          </button>
+        </div>
+      </header>
+
+      {/* CONTENIDO SEGÚN LA PESTAÑA SELECCIONADA */}
+      {activeTab === 'USERS' && isAdmin ? (
+        // Pestaña de Gestión de Usuarios
+        <UserManagement />
       ) : (
-        // Pantalla 2: Listado de Máquinas de la sala elegida
-        <MachineList 
-          roomId={selectedRoomId} 
-          onBack={() => setSelectedRoomId(null)} 
-          onSelectMachine={(machineId) => setSelectedMachineId(machineId)}
-        />
+        // Pestaña de Operaciones (Flujo de 3 Niveles)
+        <>
+          {selectedRoomId && selectedMachineId ? (
+            <ReadingForm 
+              machineId={selectedMachineId}
+              onBack={() => setSelectedMachineId(null)}
+              onSuccess={() => setSelectedMachineId(null)}
+            />
+          ) : !selectedRoomId ? (
+            <RoomSelector onSelectRoom={(id) => setSelectedRoomId(id)} />
+          ) : (
+            <MachineList 
+              roomId={selectedRoomId} 
+              onBack={() => setSelectedRoomId(null)} 
+              onSelectMachine={(machineId) => setSelectedMachineId(machineId)}
+            />
+          )}
+        </>
       )}
     </main>
   );
@@ -71,14 +128,13 @@ const MainAppContent: React.FC = () => {
 function App() {
   return (
     <AuthProvider>
-      {/* Contenedor global de toasts con estilo dark mode */}
       <Toaster 
         position="top-right"
         toastOptions={{
           style: {
-            background: '#1a1d29',
-            color: '#f5f6fa',
-            border: '1px solid #2e344a',
+            background: '#161b26',
+            color: '#f8fafc',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
             borderRadius: '8px',
           },
         }}
