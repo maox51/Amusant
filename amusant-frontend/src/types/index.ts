@@ -1,11 +1,14 @@
-export type UserRole = 'ADMIN' | 'AUDITOR';
+export type UserRole = 'ADMIN' | 'AUDITOR' | 'ENCARGADO' | 'admin' | 'auditor' | 'encargado';
 
 export interface User {
     id: number;
     username: string;
     first_name: string;
     last_name: string;
+    email: string;
     role: UserRole;
+    is_active: boolean;
+    
 }
 
 export interface Sala {
