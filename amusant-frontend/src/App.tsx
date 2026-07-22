@@ -6,13 +6,19 @@ import RoomSelector from './features/rooms/components/RoomSelector';
 import MachineList from './features/rooms/components/MachineList';
 import ReadingForm from './features/readings/components/ReadingForm';
 import UserManagement from './features/admin/components/userManagement';
+import RoomManagement from './features/admin/components/RoomManagement';
 import './index.css';
+
+type ActiveTab = 'OPERATIONS' | 'USERS' | 'ROOMS';
 
 const MainAppContent: React.FC = () => {
   const { isAuthenticated, loading, logout, user } = useAuth();
   
-  // Estado para la pestaña activa (Operaciones vs Administración)
-  const [activeTab, setActiveTab] = useState<'OPERATIONS' | 'USERS'>('OPERATIONS');
+  // Estado para el menú Lateral Hamburguesa (Abierto/Cerrado)
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  
+  // Estado de la pestaña activa
+  const [activeTab, setActiveTab] = useState<ActiveTab>('OPERATIONS');
 
   // Estados del flujo operativo
   const [selectedRoomId, setSelectedRoomId] = useState<number | null>(null);
@@ -28,100 +34,134 @@ const MainAppContent: React.FC = () => {
 
   const isAdmin = user?.role?.toUpperCase() === 'ADMIN';
 
+  const handleTabChange = (tab: ActiveTab) => {
+    setActiveTab(tab);
+    setSelectedMachineId(null);
+    // En pantallas pequeñas se cierra el menú automáticamente al seleccionar una opción
+    if (window.innerWidth < 768) {
+      setSidebarOpen(false);
+    }
+  };
+
   return (
-    <main style={{ padding: '1.5rem 2rem', maxWidth: '1200px', margin: '0 auto' }}>
-      {/* BARRA SUPERIOR / NAVBAR */}
-      <header className="admin-header" style={{ borderBottom: '1px solid var(--border-color)', paddingBottom: '16px', marginBottom: '24px' }}>
-        <div>
-          <h1 style={{ margin: 0, fontSize: '22px' }}>Amusant System</h1>
-          <p style={{ color: 'var(--text-muted)', margin: 0, fontSize: '13px' }}>
-            Usuario: <strong>{user?.first_name || user?.username}</strong> 
-            <span className={`role-badge ${user?.role?.toLowerCase()}`} style={{ marginLeft: '8px' }}>
-              {user?.role}
-            </span>
-          </p>
-        </div>
-
-        {/* Pestañas de Navegación Exclusivas para ADMIN */}
-        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
-          {isAdmin && (
-            <div style={{ background: 'rgba(15, 23, 42, 0.6)', padding: '4px', borderRadius: '8px', border: '1px solid var(--border-color)', display: 'flex', gap: '4px' }}>
-              <button 
-                onClick={() => { setActiveTab('OPERATIONS'); setSelectedMachineId(null); }}
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: '6px',
-                  border: 'none',
-                  background: activeTab === 'OPERATIONS' ? 'var(--primary)' : 'transparent',
-                  color: 'white',
-                  cursor: 'pointer',
-                  fontWeight: 600,
-                  fontSize: '13px'
-                }}
-              >
-                🎰 Salas y Máquinas
-              </button>
-              <button 
-                onClick={() => setActiveTab('USERS')}
-                style={{
-                  padding: '8px 16px',
-                  borderRadius: '6px',
-                  border: 'none',
-                  background: activeTab === 'USERS' ? 'var(--primary)' : 'transparent',
-                  color: 'white',
-                  cursor: 'pointer',
-                  fontWeight: 600,
-                  fontSize: '13px'
-                }}
-              >
-                👥 Gestión Usuarios
-              </button>
-            </div>
-          )}
-
-          <button 
-            onClick={logout} 
-            style={{ 
-              padding: '8px 16px', 
-              backgroundColor: 'rgba(244, 63, 94, 0.15)', 
-              border: '1px solid rgba(244, 63, 94, 0.3)', 
-              borderRadius: '6px', 
-              color: 'var(--danger)', 
-              cursor: 'pointer',
-              fontWeight: 600,
-              fontSize: '13px'
-            }}
-          >
-            Cerrar Sesión
-          </button>
-        </div>
-      </header>
-
-      {/* CONTENIDO SEGÚN LA PESTAÑA SELECCIONADA */}
-      {activeTab === 'USERS' && isAdmin ? (
-        // Pestaña de Gestión de Usuarios
-        <UserManagement />
-      ) : (
-        // Pestaña de Operaciones (Flujo de 3 Niveles)
-        <>
-          {selectedRoomId && selectedMachineId ? (
-            <ReadingForm 
-              machineId={selectedMachineId}
-              onBack={() => setSelectedMachineId(null)}
-              onSuccess={() => setSelectedMachineId(null)}
-            />
-          ) : !selectedRoomId ? (
-            <RoomSelector onSelectRoom={(id) => setSelectedRoomId(id)} />
-          ) : (
-            <MachineList 
-              roomId={selectedRoomId} 
-              onBack={() => setSelectedRoomId(null)} 
-              onSelectMachine={(machineId) => setSelectedMachineId(machineId)}
-            />
-          )}
-        </>
+    <div className="app-layout">
+      {/* Overlay para móviles cuando el sidebar está abierto */}
+      {sidebarOpen && window.innerWidth < 768 && (
+        <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />
       )}
-    </main>
+
+      {/* MENÚ SIDEBAR DESPLEGABLE */}
+      <aside className={`sidebar ${!sidebarOpen ? 'collapsed' : ''}`}>
+        <div className="sidebar-header">
+          <div className="sidebar-brand">
+            <span>🎰</span> Amusant System
+          </div>
+        </div>
+
+        <nav className="sidebar-menu">
+          <button 
+            className={`sidebar-btn ${activeTab === 'OPERATIONS' ? 'active' : ''}`}
+            onClick={() => handleTabChange('OPERATIONS')}
+          >
+            <span>🎰</span> Modo Operaciones
+          </button>
+
+          {isAdmin && (
+            <>
+              <div style={{ margin: '16px 0 8px 12px', fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 600 }}>
+                Administración
+              </div>
+              
+              <button 
+                className={`sidebar-btn ${activeTab === 'USERS' ? 'active' : ''}`}
+                onClick={() => handleTabChange('USERS')}
+              >
+                <span>👥</span> Gestión de Usuarios
+              </button>
+
+              <button 
+                className={`sidebar-btn ${activeTab === 'ROOMS' ? 'active' : ''}`}
+                onClick={() => handleTabChange('ROOMS')}
+              >
+                <span>🏛️</span> Gestión de Salas
+              </button>
+            </>
+          )}
+        </nav>
+      </aside>
+
+      {/* ÁREA DE CONTENIDO PRINCIPAL */}
+      <div className={`main-wrapper ${!sidebarOpen ? 'full-width' : ''}`}>
+        {/* BARRA SUPERIOR (TOPBAR) */}
+        <header className="topbar">
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <button 
+              className="hamburger-btn" 
+              onClick={() => setSidebarOpen(!sidebarOpen)}
+              title="Alternar Menú"
+            >
+              ☰
+            </button>
+            <span style={{ fontSize: '14px', color: 'var(--text-muted)', fontWeight: 500 }}>
+              {activeTab === 'OPERATIONS' && 'Flujo Operativo de Lecturas'}
+              {activeTab === 'USERS' && 'Panel Global de Usuarios'}
+              {activeTab === 'ROOMS' && 'Administración de Salas de Casino'}
+            </span>
+          </div>
+
+          {/* PERFIL DE USUARIO Y SALIDA */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '14px', fontWeight: 600 }}>{user?.first_name || user?.username}</div>
+              <span className={`role-badge ${user?.role?.toLowerCase()}`} style={{ fontSize: '10px' }}>
+                {user?.role}
+              </span>
+            </div>
+
+            <button 
+              onClick={logout}
+              style={{
+                padding: '8px 14px',
+                backgroundColor: 'rgba(244, 63, 94, 0.15)',
+                border: '1px solid rgba(244, 63, 94, 0.3)',
+                borderRadius: '8px',
+                color: '#f43f5e',
+                cursor: 'pointer',
+                fontWeight: 600,
+                fontSize: '13px'
+              }}
+            >
+              Cerrar Sesión
+            </button>
+          </div>
+        </header>
+
+        {/* CUERPO ADAPTABLE DE LA PÁGINA */}
+        <main className="content-body">
+          {activeTab === 'USERS' && isAdmin && <UserManagement />}
+          {activeTab === 'ROOMS' && isAdmin && <RoomManagement />}
+          {activeTab === 'OPERATIONS' && (
+            <>
+              {selectedRoomId && selectedMachineId ? (
+                <ReadingForm 
+                  machineId={selectedMachineId}
+                  onBack={() => setSelectedMachineId(null)}
+                  onSuccess={() => setSelectedMachineId(null)}
+                />
+              ) : !selectedRoomId ? (
+                <RoomSelector onSelectRoom={(id) => setSelectedRoomId(id)} />
+              ) : (
+                <MachineList 
+                  roomId={selectedRoomId} 
+                  onBack={() => setSelectedRoomId(null)} 
+                  onSelectMachine={(machineId) => setSelectedMachineId(machineId)}
+                />
+              )}
+            </>
+          )}
+        </main>
+      </div>
+    </div>
   );
 };
 
