@@ -1,5 +1,5 @@
 import React from 'react';
-import toast from 'react-hot-toast'; // Importamos toast
+import toast from 'react-hot-toast';
 import { useCaptureReading } from '../hooks/useCaptureReading';
 
 interface ReadingFormProps {
@@ -15,11 +15,14 @@ const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess 
     jackpot, setJackpot,
     observaciones, setObservaciones,
     images, handleImageChange, removeImage,
-    loading, error, handleSubmitReading
+    loading, analyzing, error, handleSubmitReading, extractDataWithIA
   } = useCaptureReading(machineId, async () => {
     toast.success('✓ Lectura y evidencias guardadas con éxito', { duration: 4000 });
     onSuccess();
   });
+
+  // Estilo inline para el input cuando la IA lo haya llenado (opcional, para UX)
+  const inputStyle = analyzing ? { border: '1px solid var(--primary)', opacity: 0.7 } : {};
 
   return (
     <div className="capture-container">
@@ -37,7 +40,7 @@ const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess 
 
         <div className="capture-grid">
           <div className="form-group">
-            <label htmlFor="coinIn">Coin In (Introducido)</label>
+            <label htmlFor="coinIn">Coin In </label>
             <input
               id="coinIn"
               type="number"
@@ -45,13 +48,14 @@ const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess 
               placeholder="0.00"
               value={coinIn}
               onChange={(e) => setCoinIn(e.target.value)}
-              disabled={loading}
+              disabled={loading || analyzing}
               required
+              style={inputStyle}
             />
           </div>
 
           <div className="form-group">
-            <label htmlFor="coinOut">Coin Out (Pagado)</label>
+            <label htmlFor="coinOut">Coin Out </label>
             <input
               id="coinOut"
               type="number"
@@ -59,13 +63,14 @@ const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess 
               placeholder="0.00"
               value={coinOut}
               onChange={(e) => setCoinOut(e.target.value)}
-              disabled={loading}
+              disabled={loading || analyzing}
               required
+              style={inputStyle}
             />
           </div>
 
           <div className="form-group">
-            <label htmlFor="jackpot">Jackpot (Premio Mayor)</label>
+            <label htmlFor="jackpot">Jackpot </label>
             <input
               id="jackpot"
               type="number"
@@ -73,20 +78,21 @@ const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess 
               placeholder="0.00"
               value={jackpot}
               onChange={(e) => setJackpot(e.target.value)}
-              disabled={loading}
+              disabled={loading || analyzing}
               required
+              style={inputStyle}
             />
           </div>
 
           <div className="form-group full-width">
-            <label htmlFor="observaciones">Observaciones Técnicas (Opcional)</label>
+            <label htmlFor="observaciones">Observaciones (Opcional)</label>
             <textarea
               id="observaciones"
               className="form-control"
-              placeholder="Ej: Cristal de contadores con rayones leves..."
+              placeholder=""
               value={observaciones}
               onChange={(e) => setObservaciones(e.target.value)}
-              disabled={loading}
+              disabled={loading || analyzing}
             />
           </div>
 
@@ -94,7 +100,7 @@ const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess 
           <div className="form-group full-width">
             <label>Evidencias Fotográficas</label>
             <div className="file-upload-zone" onClick={() => document.getElementById('file-input')?.click()}>
-              <span style={{ fontSize: '28px' }}>📸</span>
+              <span style={{ fontSize: '28px' }}></span>
               <p>Tocar aquí para tomar o adjuntar fotografías</p>
               <input
                 id="file-input"
@@ -104,23 +110,51 @@ const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess 
                 multiple
                 onChange={handleImageChange}
                 style={{ display: 'none' }}
-                disabled={loading}
+                disabled={loading || analyzing}
               />
             </div>
 
-            {/* Galería de Miniautras / Thumbnails en Vivo */}
+            {/* Galería de Miniaturas / Thumbnails en Vivo */}
             {images.length > 0 && (
               <div className="preview-gallery">
                 {images.map((file, idx) => (
-                  <div key={idx} className="image-preview-card">
-                    <img src={URL.createObjectURL(file)} alt={`Foto ${idx + 1}`} />
+                  <div key={idx} className="image-preview-card" style={{ position: 'relative' }}>
+                    <img src={URL.createObjectURL(file)} alt={`Foto ${idx + 1}`} style={{ display: 'block' }} />
+                    
+                    {/* Botón de Borrar original */}
                     <button 
                       type="button" 
                       className="btn-remove-img"
                       onClick={() => removeImage(idx)} 
-                      disabled={loading}
+                      disabled={loading || analyzing}
                     >
                       ✕
+                    </button>
+
+                    {/* NUEVO BOTÓN DE IA SOBRE LA IMAGEN */}
+                    <button
+                      type="button"
+                      onClick={() => extractDataWithIA(file)}
+                      disabled={loading || analyzing}
+                      style={{
+                        position: 'absolute',
+                        bottom: '8px',
+                        left: '50%',
+                        transform: 'translateX(-50%)',
+                        background: 'var(--primary, #6366f1)',
+                        color: 'white',
+                        border: 'none',
+                        padding: '6px 10px',
+                        borderRadius: '6px',
+                        fontSize: '11px',
+                        fontWeight: 'bold',
+                        cursor: 'pointer',
+                        boxShadow: '0 2px 8px rgba(0,0,0,0.5)',
+                        whiteSpace: 'nowrap',
+                        zIndex: 10
+                      }}
+                    >
+                      Usar IA
                     </button>
                   </div>
                 ))}
@@ -133,9 +167,9 @@ const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess 
           type="submit" 
           className="btn-login" 
           style={{ marginTop: '24px', background: 'linear-gradient(135deg, #10b981, #059669)' }} 
-          disabled={loading}
+          disabled={loading || analyzing}
         >
-          {loading ? 'Guardando Registro en Servidor...' : 'Finalizar y Guardar Lectura'}
+          {loading ? 'Guardando Registro en Servidor...' : analyzing ? 'Analizando imagen...' : 'Finalizar y Guardar Lectura'}
         </button>
       </form>
     </div>

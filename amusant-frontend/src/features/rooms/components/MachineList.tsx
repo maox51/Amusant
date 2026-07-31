@@ -32,7 +32,7 @@ const MachineList: React.FC<MachineListProps> = ({ roomId, onBack, onSelectMachi
           >
             {/* Ícono representativo de Tragamonedas */}
             <div className="machine-icon-wrapper">
-              🎰
+              
             </div>
             
             {/* machine numbrer */}

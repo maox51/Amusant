@@ -54,7 +54,7 @@ const MainAppContent: React.FC = () => {
       <aside className={`sidebar ${!sidebarOpen ? 'collapsed' : ''}`}>
         <div className="sidebar-header">
           <div className="sidebar-brand">
-            <span>🎰</span> Amusant System
+            <span></span> Amusant 
           </div>
         </div>
 
@@ -63,7 +63,7 @@ const MainAppContent: React.FC = () => {
             className={`sidebar-btn ${activeTab === 'OPERATIONS' ? 'active' : ''}`}
             onClick={() => handleTabChange('OPERATIONS')}
           >
-            <span>🎰</span> Modo Operaciones
+            <span></span> Modo Operaciones
           </button>
 
           {isAdmin && (
@@ -76,14 +76,14 @@ const MainAppContent: React.FC = () => {
                 className={`sidebar-btn ${activeTab === 'USERS' ? 'active' : ''}`}
                 onClick={() => handleTabChange('USERS')}
               >
-                <span>👥</span> Gestión de Usuarios
+                <span></span> Gestión de Usuarios
               </button>
 
               <button 
                 className={`sidebar-btn ${activeTab === 'ROOMS' ? 'active' : ''}`}
                 onClick={() => handleTabChange('ROOMS')}
               >
-                <span>🏛️</span> Gestión de Salas
+                <span></span> Gestión de Salas
               </button>
             </>
           )}

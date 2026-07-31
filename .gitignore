@@ -3,22 +3,22 @@ venv/
 ENV/
 env/
 
-# Python (Archivos compilados)
+
 __pycache__/
 *.py[cod]
 *$py.class
 
-# Variables de entorno (¡Crucial para no filtrar tu API Key de OpenAI!)
+
 .env
 
-# Base de datos local de desarrollo (si usas sqlite para pruebas rápidas)
+# Base de datos local
 *.sqlite3
 
-# Archivos multimedia subidos por usuarios (las fotos de los contadores van aquí)
+# Archivos multimedia subidos
 media/
 staticfiles/
 
-# IDEs y editores de código
+
 .vscode/
 .idea/
 *.suo

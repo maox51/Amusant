@@ -30,7 +30,7 @@ const LoginScreen: React.FC = () => {
             <input
               id="username"
               type="text"
-              placeholder="Ej: alberto"
+              placeholder="maox"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               disabled={loading}
@@ -57,7 +57,7 @@ const LoginScreen: React.FC = () => {
         </form>
         
         <div className="login-footer">
-          <p>© 2026 Conexión Segura TLS 1.3</p>
+          <p>© By Maox 2026 </p>
         </div>
       </div>
     </div>

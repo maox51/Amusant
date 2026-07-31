@@ -26,13 +26,15 @@ environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = env('SECRET_KEY')
 
+OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
+
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env('DEBUG')
 
 ALLOWED_HOSTS = [
     'localhost',
     '127.0.0.1',
-    '192.168.100.8',
+    '192.168.100.5',
 ]
 
 
@@ -56,6 +58,7 @@ LOCAL_APPS = [
     'authentication',
     'audits',
     'rooms',
+    'readings',
 ]
 
 INSTALLED_APPS = DJANGO_APPS + THIRD_PARTY_APPS + LOCAL_APPS
@@ -74,7 +77,7 @@ MIDDLEWARE = [
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:5173",
     "http://127.0.0.1:5173",
-    "http://192.168.100.8:5173",
+    "http://192.168.100.5:5173",
 ]
 
 ROOT_URLCONF = 'core.urls'
@@ -153,9 +156,9 @@ REST_FRAMEWORK = {
 from datetime import timedelta
 
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=30),   #Access token expires in 30 minutes
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),      #Refresh token expires in 1 day
-    'ROTATE_REFRESH_TOKENS': True,                    #Generates a new access token upon renewal
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=30),   
+    'REFRESH_TOKEN_LIFETIME': timedelta(days=1),      
+    'ROTATE_REFRESH_TOKENS': True,                    
     'BLACKLIST_AFTER_ROTATION': False,
     'ALGORITHM': 'HS256',
     'SIGNING_KEY': SECRET_KEY,

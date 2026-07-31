@@ -25,5 +25,6 @@ urlpatterns = [
 
     path('api/audits/', include('audits.urls')),
     path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
+    path('api/readings/', include('readings.urls')),
 
 ]
