@@ -93,7 +93,7 @@ export default function ReadingForm({ machineId, onBack, onSuccess }: ReadingFor
               return <div className="form-group" key={id}>
                 <label htmlFor={inputId}>{label}</label>
                 <input id={inputId} type="number" inputMode="decimal" min="0" max="99999999.99" step="0.01"
-                  placeholder="0.00" value={capture.values[id]} disabled={capture.busy}
+                  placeholder="Sin ingresar" value={capture.values[id]} disabled={capture.busy}
                   onChange={(event) => capture.editCounter(id, event.target.value)} required />
                 {suggestion && <div className="meter-suggestion" data-status={suggestion.status}>
                   {suggestion.status === 'suggested' ? <strong>Sugerencia · {suggestion.value}</strong> :

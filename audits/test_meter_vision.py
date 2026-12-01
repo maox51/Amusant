@@ -50,6 +50,16 @@ class MeterTranscriptionTests(SimpleTestCase):
         self.assertEqual([data[field]['status'] for field in LABELS], ['conflict', 'missing', 'unclear'])
         self.assertTrue(all(result['value'] is None for result in data.values()))
 
+    def test_physical_meters_and_cancelled_credits_are_not_aliases(self):
+        data = reconcile_meters([photo(
+            1,
+            coin_in=observation('PHYSICAL COINS IN', '2'),
+            coin_out=observation('PHYSICAL COINS OUT', '1882988'),
+            jackpot=observation('CANCELLED CREDITS', '0'),
+        )], 1)
+        self.assertTrue(all(result['status'] == 'unclear' for result in data.values()))
+        self.assertTrue(all(result['value'] is None for result in data.values()))
+
     def test_amount_validation(self):
         for literal, expected in {
             'C$ 1.234,50': '1234.50', 'US$0.00': '0.00', '0': '0.00',
@@ -92,7 +102,11 @@ class MeterExtractionAPITests(APITestCase):
         create = provider.return_value.chat.completions.create
         create.return_value.choices = [SimpleNamespace(
             finish_reason='stop', message=SimpleNamespace(content=json.dumps({
-                'photos': [photo(1, coin_in=observation('Coin In', 'US$125.00'))],
+                'photos': [photo(
+                    1, coin_in=observation('COINS    IN', '11493741'),
+                    coin_out=observation('COINS OUT', '10704597'),
+                    jackpot=observation('JACKPOTS', '172000'),
+                )],
             })),
         )]
         blocked = self.client.post(self.url, {'maquina': self.machine.id, 'uploaded_images': png_upload()})
@@ -101,10 +115,16 @@ class MeterExtractionAPITests(APITestCase):
         AsignacionSalaUsuario.objects.create(sala=self.machine.sala, usuario=self.auditor)
         response = self.client.post(self.url, {'maquina': self.machine.id, 'uploaded_images': png_upload()})
         self.assertEqual(response.status_code, 200, response.data)
-        self.assertEqual(response.data['counters']['coin_in']['value'], '125.00')
-        self.assertIsNone(response.data['counters']['jackpot']['value'])
+        counters = response.data['counters']
+        self.assertEqual(
+            [counters[field]['value'] for field in LABELS],
+            ['11493741.00', '10704597.00', '172000.00'],
+        )
+        self.assertEqual(counters['coin_in']['evidence'][0]['label'], 'COINS    IN')
         sent = create.call_args.kwargs
         self.assertTrue(sent['response_format']['json_schema']['strict'])
+        self.assertIn('COINS IN', sent['messages'][0]['content'])
+        self.assertIn('COINS OUT', sent['messages'][0]['content'])
         self.assertEqual(sent['messages'][1]['content'][1]['image_url']['detail'], 'high')
         self.assertFalse(RegistroAuditoria.objects.exists())
 

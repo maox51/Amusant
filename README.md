@@ -41,3 +41,5 @@ La captura `auditorias/fotos/2026/07/22/Captura_desde_2026-07-21_22-11-25.png` d
 | Jackpot | 8485.00 |
 
 Para medir precisión en campo, compara cada propuesta con una transcripción humana por modelo de máquina. Incluye capturas nítidas, con reflejos, recortadas y con separadores de ambos formatos. Registra por separado coincidencias exactas, valores incorrectos y casos sin propuesta. La etiqueta `Attendant Paid Cancelled Credits` cuenta como un control negativo para Jackpot. El conjunto automatizado comprueba las reglas del servidor con una respuesta de IA simulada.
+
+En el formato de pantalla azul con etiquetas en plural, el caso de regresión comprueba `COINS IN` (11493741), `COINS OUT` (10704597) y `JACKPOTS` (172000). Las filas `PHYSICAL COINS IN`, `PHYSICAL COINS OUT` y `CANCELLED CREDITS` son controles negativos.
