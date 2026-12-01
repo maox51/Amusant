@@ -4,17 +4,12 @@ import axiosClient from '../../api/axiosClient';
 import { apiError } from '../../api/apiError';
 import { dayLabel, type DailyReading } from './dailyReading';
 import ChartErrorBoundary from './ChartErrorBoundary';
+import CounterHistory from './CounterHistory';
+import RoomMachines, { type MachineOption } from './RoomMachines';
 import './dashboard.css';
 
 interface RoomOption { id: number; nombre: string }
 interface Coverage { id: number; name: string; active: number; maintenance: number; covered: number }
-interface Reading {
-  id: number;
-  fecha_hora: string;
-  maquina__numero_maquina: string;
-  maquina__sala__nombre: string;
-  verificacion_humana: boolean;
-}
 interface DashboardData {
   scope: 'network' | 'personal';
   timezone: string;
@@ -22,7 +17,7 @@ interface DashboardData {
   totals: { readings: number; verified: number };
   daily: DailyReading[];
   coverage: Coverage[];
-  recent: Reading[];
+  machines: MachineOption[];
 }
 
 const ActivityChart = lazy(() => import('./ActivityChart'));
@@ -32,6 +27,10 @@ const number = new Intl.NumberFormat('es-NI');
 export default function OperationsDashboard({ onCapture }: { onCapture: () => void }) {
   const [days, setDays] = useState<number>(30);
   const [room, setRoom] = useState('');
+  const [machine, setMachine] = useState('');
+  const [machineOptions, setMachineOptions] = useState<MachineOption[]>([]);
+  const [timezone, setTimezone] = useState('UTC');
+  const [allDates, setAllDates] = useState(false);
   const [data, setData] = useState<DashboardData | null>(null);
   const [rooms, setRooms] = useState<RoomOption[]>([]);
   const [error, setError] = useState('');
@@ -40,31 +39,41 @@ export default function OperationsDashboard({ onCapture }: { onCapture: () => vo
   useEffect(() => {
     const controller = new AbortController();
     axiosClient.get<DashboardData>('audits/dashboard/', {
-      params: { days, room: room || undefined }, signal: controller.signal,
+      params: { days, room: room || undefined, machine: machine || undefined }, signal: controller.signal,
     }).then((response) => {
       if (controller.signal.aborted) return;
       setData(response.data);
       setRooms(response.data.rooms);
+      setMachineOptions(response.data.machines);
+      setTimezone(response.data.timezone);
     }).catch((failure: unknown) => {
       if (!controller.signal.aborted) setError(apiError(failure, 'No se pudo cargar el panorama operativo.'));
     });
     return () => controller.abort();
-  }, [days, room, revision]);
+  }, [days, room, machine, revision]);
 
   const selectRoom = (value: string) => {
     if (value === room) return;
     setData(null);
     setError('');
     setRoom(value);
+    setMachine('');
+    setMachineOptions([]);
   };
 
   const active = data?.coverage.reduce((sum, row) => sum + row.active, 0) ?? 0;
   const covered = data?.coverage.reduce((sum, row) => sum + row.covered, 0) ?? 0;
   const maintenance = data?.coverage.reduce((sum, row) => sum + row.maintenance, 0) ?? 0;
   const percent = active ? Math.round(100 * covered / active) : null;
-  const dateTime = data && new Intl.DateTimeFormat('es-NI', {
-    dateStyle: 'medium', timeStyle: 'short', timeZone: data.timezone,
-  });
+  const roomName = rooms.find((option) => String(option.id) === room)?.nombre ?? '';
+  const machineName = machineOptions.find((option) => String(option.id) === machine)?.numero_maquina;
+  const scopeLabel = machineName ? [roomName, machineName].filter(Boolean).join(' / ') : (roomName || 'Todas las salas disponibles');
+  const selectMachine = (value: string) => {
+    if (value === machine) return;
+    setData(null);
+    setError('');
+    setMachine(value);
+  };
 
   return (
     <section className="operations-dashboard" aria-labelledby="dashboard-title">
@@ -91,7 +100,16 @@ export default function OperationsDashboard({ onCapture }: { onCapture: () => vo
             {rooms.map((option) => <option value={option.id} key={option.id}>{option.nombre}</option>)}
           </select>
         </label>
+        {room && <label className="form-group dashboard-room"><span>Máquina</span>
+          <select aria-label="Máquina" value={machine} disabled={!machineOptions.length} onChange={(event) => selectMachine(event.target.value)}>
+            <option value="">Todas las máquinas</option>
+            {machineOptions.map((option) => <option value={option.id} key={option.id}>{option.numero_maquina}</option>)}
+          </select>
+        </label>}
       </div>
+
+      {room && roomName && (data || machineOptions.length > 0) && <RoomMachines key={room}
+        machines={machineOptions} selected={machine} onSelect={selectMachine} roomName={roomName} timezone={timezone} />}
 
       {error ? <div className="error-alert" role="alert">{error} <button className="btn-back" onClick={() => { setError(''); setRevision((value) => value + 1); }}>Reintentar</button></div>
         : !data ? <div className="dashboard-loading" role="status">Cargando datos operativos…</div> : <>
@@ -109,6 +127,8 @@ export default function OperationsDashboard({ onCapture }: { onCapture: () => vo
           <article className="dashboard-metric"><p className="metric-label">Activas sin lectura</p><strong>{number.format(active - covered)}</strong><small>{number.format(maintenance)} máquinas en mantenimiento</small></article>
         </div>
 
+        <CounterHistory key={[days, room, machine].join(':')} days={days} room={room} machine={machine}
+          scopeLabel={scopeLabel} timezone={data.timezone} allDates={allDates} setAllDates={setAllDates} />
         <div className="dashboard-grid">
           <article className="dashboard-panel activity-panel">
             <h2>Ritmo de captura</h2>
@@ -143,20 +163,6 @@ export default function OperationsDashboard({ onCapture }: { onCapture: () => vo
           </article>
         </div>
 
-        <article className="dashboard-panel recent-panel">
-          <h2>Últimas lecturas</h2>
-          <div className="admin-table-wrapper"><table className="admin-table">
-            <thead><tr><th>Fecha</th><th>Sala</th><th>Máquina</th><th>Verificación</th></tr></thead>
-            <tbody>
-              {!data.recent.length && <tr><td className="table-empty" colSpan={4}>No hay lecturas para los filtros seleccionados.</td></tr>}
-              {data.recent.map((reading) => <tr key={reading.id}>
-                <td><time dateTime={reading.fecha_hora}>{dateTime?.format(new Date(reading.fecha_hora))}</time></td>
-                <td>{reading.maquina__sala__nombre}</td><td><strong>{reading.maquina__numero_maquina}</strong></td>
-                <td><span className={'role-badge ' + (reading.verificacion_humana ? 'auditor' : 'encargado')}>{reading.verificacion_humana ? 'Verificada' : 'Pendiente'}</span></td>
-              </tr>)}
-            </tbody>
-          </table></div>
-        </article>
       </>}
     </section>
   );
