@@ -8,7 +8,7 @@ export interface CreateUserData {
   first_name: string;
   last_name: string;
   email: string;
-  role: 'ADMIN' | 'AUDITOR' | 'ENCARGADO';
+  role: 'admin' | 'auditor';
   password?: string;
 }
 
@@ -21,7 +21,7 @@ export const useUserManagement = () => {
       setLoading(true);
       const response = await axiosClient.get<User[]>('auth/admin-users/');
       setUsers(response.data);
-    } catch (err: any) {
+    } catch {
       toast.error('Error al cargar la lista de usuarios.');
     } finally {
       setLoading(false);
@@ -50,7 +50,7 @@ export const useUserManagement = () => {
    }
   };
 
-  const toggleUserActive = async (userId: number, currentStatus: boolean) => {
+  const toggleUserActive = async (userId: number) => {
     try {
       const response = await axiosClient.patch(`auth/admin-users/${userId}/toggle-active/`);
       toast.success(response.data.detail);
@@ -70,7 +70,7 @@ export const useUserManagement = () => {
       await axiosClient.delete(`auth/admin-users/${userId}/`);
       toast.success(`Usuario ${username} eliminado.`);
       fetchUsers();
-    } catch (err: any) {
+    } catch {
       toast.error('Error al eliminar el usuario.');
     }
   };

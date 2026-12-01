@@ -28,6 +28,8 @@ SECRET_KEY = env('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = env('DEBUG')
+OPENAI_API_KEY = env('OPENAI_API_KEY', default='')
+OPENAI_VISION_MODEL = env('OPENAI_VISION_MODEL', default='gpt-4.1')
 
 ALLOWED_HOSTS = [
     'localhost',
@@ -129,7 +131,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'America/Managua'
 
 USE_I18N = True
 

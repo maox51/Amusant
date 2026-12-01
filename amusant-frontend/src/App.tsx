@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import LoginScreen from './features/auth/components/LoginScreen';
@@ -10,33 +10,38 @@ import RoomManagement from './features/admin/components/RoomManagement';
 import './index.css';
 import Icon from './components/Icon';
 
-type ActiveTab = 'OPERATIONS' | 'USERS' | 'ROOMS';
+const OperationsDashboard = lazy(() => import('./features/dashboard/OperationsDashboard'));
+const RecordsView = lazy(() => import('./features/records/RecordsView'));
+const ReadingDetail = lazy(() => import('./features/records/ReadingDetail'));
+const MachineCatalog = lazy(() => import('./features/admin/components/MachineCatalog'));
+
+type ActiveTab = 'DASHBOARD' | 'RECORDS' | 'OPERATIONS' | 'USERS' | 'ROOMS' | 'CATALOG';
 
 const MainAppContent: React.FC = () => {
-  const { isAuthenticated, loading, logout, user } = useAuth();
+  const { isAuthenticated, loading, user } = useAuth();
+  if (loading) return <div className="login-wrapper" role="status">Cargando sesión…</div>;
+  return isAuthenticated ? <Workspace key={user?.id} /> : <LoginScreen />;
+};
+
+const Workspace: React.FC = () => {
+  const { logout, user } = useAuth();
   
   // Estado para el menú Lateral Hamburguesa (Abierto/Cerrado)
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 768);
   
   // Estado de la pestaña activa
-  const [activeTab, setActiveTab] = useState<ActiveTab>('OPERATIONS');
+  const [activeTab, setActiveTab] = useState<ActiveTab>('DASHBOARD');
+  const [recordId, setRecordId] = useState<number | null>(null);
 
   // Estados del flujo operativo
   const [selectedRoomId, setSelectedRoomId] = useState<number | null>(null);
   const [selectedMachineId, setSelectedMachineId] = useState<number | null>(null);
 
-  if (loading) {
-    return <div className="login-wrapper">Cargando módulos de seguridad...</div>;
-  }
-
-  if (!isAuthenticated) {
-    return <LoginScreen />;
-  }
-
   const isAdmin = user?.role?.toUpperCase() === 'ADMIN';
 
   const handleTabChange = (tab: ActiveTab) => {
     setActiveTab(tab);
+    setRecordId(null);
     setSelectedMachineId(null);
     // En pantallas pequeñas se cierra el menú automáticamente al seleccionar una opción
     if (window.innerWidth < 768) {
@@ -47,12 +52,12 @@ const MainAppContent: React.FC = () => {
   return (
     <div className="app-layout">
       {/* Overlay para móviles cuando el sidebar está abierto */}
-      {sidebarOpen && window.innerWidth < 768 && (
+      {sidebarOpen && (
         <div className="sidebar-overlay" onClick={() => setSidebarOpen(false)} />
       )}
 
       {/* MENÚ SIDEBAR DESPLEGABLE */}
-      <aside className={`sidebar ${!sidebarOpen ? 'collapsed' : ''}`}>
+      <aside inert={!sidebarOpen} className={`sidebar ${!sidebarOpen ? 'collapsed' : ''}`}>
         <div className="sidebar-header">
           <div className="sidebar-brand">
             <span className="brand-mark"><Icon name="logo" /></span><span>Amusant<small>CONTROL DE CONTADORES</small></span>
@@ -61,11 +66,21 @@ const MainAppContent: React.FC = () => {
 
         <nav className="sidebar-menu" aria-label="Menú principal">
           <div className="nav-label">Espacio de trabajo</div>
+          <button className={`sidebar-btn ${activeTab === 'DASHBOARD' ? 'active' : ''}`}
+            aria-current={activeTab === 'DASHBOARD' ? 'page' : undefined} onClick={() => handleTabChange('DASHBOARD')}>
+            <Icon name="chart" /> Escritorio
+          </button>
           <button 
             className={`sidebar-btn ${activeTab === 'OPERATIONS' ? 'active' : ''}`}
-            onClick={() => handleTabChange('OPERATIONS')}
+            aria-current={activeTab === 'OPERATIONS' ? 'page' : undefined}
+              onClick={() => handleTabChange('OPERATIONS')}
           >
             <Icon name="scan" /> Lecturas de contadores
+          </button>
+
+          <button className={`sidebar-btn ${activeTab === 'RECORDS' ? 'active' : ''}`}
+            aria-current={activeTab === 'RECORDS' ? 'page' : undefined} onClick={() => handleTabChange('RECORDS')}>
+            <Icon name="file" /> Registros de auditoría
           </button>
 
           {isAdmin && (
@@ -76,16 +91,22 @@ const MainAppContent: React.FC = () => {
               
               <button 
                 className={`sidebar-btn ${activeTab === 'USERS' ? 'active' : ''}`}
-                onClick={() => handleTabChange('USERS')}
+                aria-current={activeTab === 'USERS' ? 'page' : undefined}
+              onClick={() => handleTabChange('USERS')}
               >
                 <Icon name="users" /> Gestión de usuarios
               </button>
 
               <button 
                 className={`sidebar-btn ${activeTab === 'ROOMS' ? 'active' : ''}`}
-                onClick={() => handleTabChange('ROOMS')}
+                aria-current={activeTab === 'ROOMS' ? 'page' : undefined}
+              onClick={() => handleTabChange('ROOMS')}
               >
                 <Icon name="building" /> Gestión de salas
+              </button>
+              <button className={`sidebar-btn ${activeTab === 'CATALOG' ? 'active' : ''}`}
+                aria-current={activeTab === 'CATALOG' ? 'page' : undefined} onClick={() => handleTabChange('CATALOG')}>
+                <Icon name="machine" /> Catálogo de máquinas
               </button>
             </>
           )}
@@ -106,6 +127,9 @@ const MainAppContent: React.FC = () => {
               <Icon name="menu" />
             </button>
             <span style={{ fontSize: '14px', color: 'var(--text-muted)', fontWeight: 500 }}>
+              {activeTab === 'DASHBOARD' && 'Operaciones / Escritorio'}
+              {activeTab === 'RECORDS' && 'Operaciones / Registros'}
+              {activeTab === 'CATALOG' && 'Administración / Catálogo'}
               {activeTab === 'OPERATIONS' && 'Operaciones / Lecturas'}
               {activeTab === 'USERS' && 'Administración / Usuarios'}
               {activeTab === 'ROOMS' && 'Administración / Salas'}
@@ -133,6 +157,11 @@ const MainAppContent: React.FC = () => {
 
         {/* CUERPO ADAPTABLE DE LA PÁGINA */}
         <main className="content-body">
+          <Suspense fallback={<p role="status">Cargando módulo…</p>}>
+            {activeTab === 'DASHBOARD' && <OperationsDashboard onCapture={() => handleTabChange('OPERATIONS')} onOpenReading={setRecordId} />}
+            {activeTab === 'RECORDS' && <RecordsView onOpenReading={setRecordId} />}
+            {activeTab === 'CATALOG' && isAdmin && <MachineCatalog />}
+          </Suspense>
           {activeTab === 'OPERATIONS' && <div className="workflow-steps" aria-label="Flujo de lectura">{['Seleccionar sala', 'Seleccionar máquina', 'Registrar lectura'].map((label, index) => <span key={label} className={index === (selectedMachineId ? 2 : selectedRoomId ? 1 : 0) ? 'current' : index < (selectedMachineId ? 2 : selectedRoomId ? 1 : 0) ? 'complete' : ''}><b>{index + 1}</b>{label}</span>)}</div>}
           {activeTab === 'USERS' && isAdmin && <UserManagement />}
           {activeTab === 'ROOMS' && isAdmin && <RoomManagement />}
@@ -157,6 +186,9 @@ const MainAppContent: React.FC = () => {
           )}
         </main>
       </div>
+      {recordId !== null && <Suspense fallback={<p className="visually-hidden" role="status">Abriendo registro…</p>}>
+        <ReadingDetail key={recordId} id={recordId} onClose={() => setRecordId(null)} />
+      </Suspense>}
     </div>
   );
 };

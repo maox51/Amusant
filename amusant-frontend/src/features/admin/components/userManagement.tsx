@@ -104,7 +104,7 @@ const UserManagement: React.FC = () => {
 
                       {/* Botón Desactivar / Activar */}
                       <button
-                        onClick={() => toggleUserActive(u.id, u.is_active)}
+                        onClick={() => toggleUserActive(u.id)}
                         title={u.is_active ? 'Desactivar Cuenta' : 'Activar Cuenta'}
                         style={{
                           background: u.is_active ? 'rgba(245, 158, 11, 0.15)' : 'rgba(16, 185, 129, 0.15)',
@@ -175,11 +175,10 @@ const UserManagement: React.FC = () => {
                 <label>Rol en el Sistema</label>
                 <select
                   value={formData.role}
-                  onChange={(e) => setFormData({ ...formData, role: e.target.value as any })}
+                  onChange={(e) => setFormData({ ...formData, role: e.target.value as CreateUserData['role'] })}
                   style={{ width: '100%', padding: '12px', borderRadius: '8px', background: '#ffffff', color: 'var(--text-main)', border: '1px solid var(--border-color)' }}
                 >
                   <option value="auditor">Auditor de Sala</option>
-                  <option value="encargado">Encargado de Operaciones</option>
                   <option value="admin">Administrador Global</option>
                 </select>
               </div>

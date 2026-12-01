@@ -21,7 +21,7 @@ class IsAdminUserRole(permissions.BasePermission):
         return (
             request.user
             and request.user.is_authenticated
-            and getattr(request.user, 'role', '').upper() == 'ADMIN'
+            and request.user.role.lower() == User.ADMIN
         )
     
     

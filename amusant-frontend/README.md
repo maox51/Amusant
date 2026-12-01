@@ -1,3 +1,15 @@
+## Ejecutar el frontend de Amusant
+
+Desde la raíz del repositorio:
+
+```sh
+cd amusant-frontend
+npm ci
+npm run dev
+```
+
+Vuelve a ejecutar `npm ci` cuando cambies de rama o actualices el repositorio y cambie `package-lock.json`. Si Vite ya está abierto, detén el proceso antes de instalar y vuelve a arrancarlo. Esto actualiza las dependencias del frontend, como Apache ECharts, según el lockfile.
+
 # React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
