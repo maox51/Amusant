@@ -1,3 +1,4 @@
+import Icon from '../../../components/Icon';
 import React from 'react';
 import toast from 'react-hot-toast'; // Importamos toast
 import { useCaptureReading } from '../hooks/useCaptureReading';
@@ -24,10 +25,10 @@ const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess 
   return (
     <div className="capture-container">
       <button className="btn-back" onClick={onBack} style={{ marginBottom: '16px' }}>
-        ← Volver a Máquinas
+        <Icon name="back" /> Volver a máquinas
       </button>
 
-      <h2 style={{ marginTop: 0 }}>Registro de Contadores</h2>
+      <div className="eyebrow">CAPTURA DE LECTURA</div><h2>Registro de contadores <span className="count-tag">ID {machineId}</span></h2>
       <p style={{ color: 'var(--text-muted)', marginBottom: '24px' }}>
         Ingrese con precisión los valores de los contadores e inserte las evidencias fotográficas.
       </p>
@@ -36,6 +37,7 @@ const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess 
         {error && <div className="login-error-alert">{error}</div>}
 
         <div className="capture-grid">
+          <div className="section-heading full-width"><h3>Valores de contadores</h3><p>Complete los tres campos requeridos.</p></div>
           <div className="form-group">
             <label htmlFor="coinIn">Coin In (Introducido)</label>
             <input
@@ -93,9 +95,9 @@ const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess 
           {/* Carga de Imágenes con Previsualización Real */}
           <div className="form-group full-width">
             <label>Evidencias Fotográficas</label>
-            <div className="file-upload-zone" onClick={() => document.getElementById('file-input')?.click()}>
-              <span style={{ fontSize: '28px' }}>📸</span>
-              <p>Tocar aquí para tomar o adjuntar fotografías</p>
+            <label className="file-upload-zone" htmlFor="file-input">
+              <span className="card-icon"><Icon name="camera" /></span>
+              <strong>Tomar o adjuntar fotografías</strong><small>Seleccione imágenes de los contadores · {images.length} adjuntas</small>
               <input
                 id="file-input"
                 type="file"
@@ -103,10 +105,10 @@ const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess 
                 capture="environment"
                 multiple
                 onChange={handleImageChange}
-                style={{ display: 'none' }}
+                className="visually-hidden"
                 disabled={loading}
               />
-            </div>
+            </label>
 
             {/* Galería de Miniautras / Thumbnails en Vivo */}
             {images.length > 0 && (
@@ -114,10 +116,10 @@ const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess 
                 {images.map((file, idx) => (
                   <div key={idx} className="image-preview-card">
                     <img src={URL.createObjectURL(file)} alt={`Foto ${idx + 1}`} />
-                    <button 
-                      type="button" 
-                      className="btn-remove-img"
-                      onClick={() => removeImage(idx)} 
+                    <button
+                      type="button"
+                      className="btn-remove-img" aria-label={`Quitar foto ${idx + 1}`}
+                      onClick={() => removeImage(idx)}
                       disabled={loading}
                     >
                       ✕
@@ -129,10 +131,10 @@ const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess 
           </div>
         </div>
 
-        <button 
-          type="submit" 
-          className="btn-login" 
-          style={{ marginTop: '24px', background: 'linear-gradient(135deg, #10b981, #059669)' }} 
+        <button
+          type="submit"
+          className="btn-login"
+          style={{ marginTop: '24px' }}
           disabled={loading}
         >
           {loading ? 'Guardando Registro en Servidor...' : 'Finalizar y Guardar Lectura'}

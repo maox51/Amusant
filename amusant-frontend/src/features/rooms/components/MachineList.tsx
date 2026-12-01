@@ -1,3 +1,4 @@
+import Icon from '../../../components/Icon';
 import React from 'react';
 import { useMachines } from '../hooks/useMachines';
 
@@ -16,27 +17,27 @@ const MachineList: React.FC<MachineListProps> = ({ roomId, onBack, onSelectMachi
   return (
     <div className="machine-list-container">
       <button className="btn-back" onClick={onBack}>
-        ← Volver a Selección de Salas
+        <Icon name="back" /> Volver a salas
       </button>
       
-      <h2>Inventario de Tragamonedas</h2>
-      <p style={{ color: '#8a8f9e' }}>Seleccione la máquina para proceder con el Cierre de Turno / Lectura:</p>
+      <div className="eyebrow">OPERACIONES</div><h2>Inventario de máquinas <span className="count-tag">{machines.length}</span></h2>
+      <p style={{ color: '#8a8f9e' }}>Seleccione una máquina para registrar sus contadores.</p>
 
       <div className="machines-grid">
         {machines.map((machine) => (
-          <div 
+          <button type="button"
             key={machine.id} 
             className="machine-card"
             onClick={() => machine.estado.toUpperCase() === 'ACTIVO' && onSelectMachine(machine.id)}
-            style={{ opacity: machine.estado !== 'ACTIVA' ? 0.6 : 1 }}
+            disabled={machine.estado.toUpperCase() !== 'ACTIVO'}
           >
             {/* Ícono representativo de Tragamonedas */}
             <div className="machine-icon-wrapper">
-              🎰
+              <Icon name="machine" />
             </div>
             
             {/* machine numbrer */}
-            <h3>MÁQUINA #{machine.numero_maquina}</h3>
+            <h3>Máquina #{machine.numero_maquina}</h3>
             
             <div className="machine-type-badge">
               {machine.tipo_maquina_detalle?.nombre || 'Slot Estándar'}
@@ -46,12 +47,12 @@ const MachineList: React.FC<MachineListProps> = ({ roomId, onBack, onSelectMachi
               <span className={`dot ${machine.estado.toLowerCase()}`}></span>
               {machine.estado}
             </div>
-          </div>
+          </button>
         ))}
       </div>
 
       {machines.length === 0 && (
-        <p style={{ color: '#8a8f9e', marginTop: '2rem' }}>No se encontraron máquinas registradas en esta sala.</p>
+        <div className="empty-state"><Icon name="machine" /><h3>No hay máquinas registradas</h3><p>El inventario de esta sala aparecerá aquí.</p></div>
       )}
     </div>
   );

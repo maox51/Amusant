@@ -1,3 +1,4 @@
+import Icon from '../../../components/Icon';
 import React, { useState } from 'react';
 import { useRoomManagement, type SalaAdmin } from '../hooks/useRoomManagement';
 import { useUserManagement } from '../hooks/useUserManagement';
@@ -48,13 +49,14 @@ const RoomManagement: React.FC = () => {
 
   return (
     <div className="admin-container">
+      <div className="eyebrow">ADMINISTRACIÓN</div><h2>Gestión de salas</h2><p>Administre el catálogo de salas y las asignaciones de personal.</p>
       {/* SECCIÓN CARGA MASIVA CSV */}
-      <div style={{ background: 'rgba(15, 23, 42, 0.6)', padding: '20px', borderRadius: '10px', border: '1px solid var(--border-color)', marginBottom: '24px' }}>
-        <h3 style={{ margin: '0 0 8px 0', fontSize: '16px' }}>📄 Carga Masiva de Salas (CSV)</h3>
+      <div className="import-panel">
+        <h3 style={{ margin: '0 0 8px 0', fontSize: '16px' }}><Icon name="file" /> Importación de salas (CSV)</h3>
         <p style={{ color: 'var(--text-muted)', fontSize: '13px', margin: '0 0 16px 0' }}>
           El archivo CSV debe incluir las cabeceras: <code>nombre</code>, <code>ubicacion</code>, <code>descripcion</code>.
         </p>
-        <form onSubmit={handleCsvUpload} style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+        <form onSubmit={handleCsvUpload} className="import-form">
           <input
             type="file"
             accept=".csv"
@@ -74,7 +76,7 @@ const RoomManagement: React.FC = () => {
 
       {/* TABLA DE SALAS */}
       <div className="admin-header">
-        <h2 style={{ margin: 0 }}>Salas de Casino Registradas</h2>
+        <h2 style={{ margin: 0 }}>Salas registradas</h2>
       </div>
 
       {loading ? (
@@ -91,6 +93,7 @@ const RoomManagement: React.FC = () => {
               </tr>
             </thead>
             <tbody>
+              {salas.length === 0 && <tr><td colSpan={4} className="table-empty">No hay salas registradas.</td></tr>}
               {salas.map((s) => (
                 <tr key={s.id}>
                   <td><strong>{s.nombre}</strong></td>
@@ -104,7 +107,7 @@ const RoomManagement: React.FC = () => {
                       style={{
                         background: 'rgba(99, 102, 241, 0.15)',
                         border: '1px solid rgba(99, 102, 241, 0.3)',
-                        color: '#818cf8',
+                        color: '#365b96',
                         borderRadius: '6px',
                         padding: '6px 12px',
                         cursor: 'pointer',
@@ -112,7 +115,7 @@ const RoomManagement: React.FC = () => {
                         fontWeight: 600,
                       }}
                     >
-                      👥 Asignar Personal
+                      Asignar personal
                     </button>
                   </td>
                 </tr>
@@ -138,9 +141,9 @@ const RoomManagement: React.FC = () => {
                   style={{
                     display: 'flex',
                     alignItems: 'center',
-                    justify: 'space-between',
+                    justifyContent: 'space-between',
                     padding: '10px 12px',
-                    background: 'rgba(15, 23, 42, 0.6)',
+                    background: '#f4f7fa',
                     borderRadius: '8px',
                     border: '1px solid var(--border-color)',
                     cursor: 'pointer',

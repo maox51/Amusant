@@ -8,6 +8,7 @@ import ReadingForm from './features/readings/components/ReadingForm';
 import UserManagement from './features/admin/components/userManagement';
 import RoomManagement from './features/admin/components/RoomManagement';
 import './index.css';
+import Icon from './components/Icon';
 
 type ActiveTab = 'OPERATIONS' | 'USERS' | 'ROOMS';
 
@@ -54,21 +55,22 @@ const MainAppContent: React.FC = () => {
       <aside className={`sidebar ${!sidebarOpen ? 'collapsed' : ''}`}>
         <div className="sidebar-header">
           <div className="sidebar-brand">
-            <span>🎰</span> Amusant System
+            <span className="brand-mark"><Icon name="logo" /></span><span>Amusant<small>CONTROL DE CONTADORES</small></span>
           </div>
         </div>
 
-        <nav className="sidebar-menu">
+        <nav className="sidebar-menu" aria-label="Menú principal">
+          <div className="nav-label">Espacio de trabajo</div>
           <button 
             className={`sidebar-btn ${activeTab === 'OPERATIONS' ? 'active' : ''}`}
             onClick={() => handleTabChange('OPERATIONS')}
           >
-            <span>🎰</span> Modo Operaciones
+            <Icon name="scan" /> Lecturas de contadores
           </button>
 
           {isAdmin && (
             <>
-              <div style={{ margin: '16px 0 8px 12px', fontSize: '11px', textTransform: 'uppercase', color: 'var(--text-muted)', fontWeight: 600 }}>
+              <div className="nav-label">
                 Administración
               </div>
               
@@ -76,18 +78,19 @@ const MainAppContent: React.FC = () => {
                 className={`sidebar-btn ${activeTab === 'USERS' ? 'active' : ''}`}
                 onClick={() => handleTabChange('USERS')}
               >
-                <span>👥</span> Gestión de Usuarios
+                <Icon name="users" /> Gestión de usuarios
               </button>
 
               <button 
                 className={`sidebar-btn ${activeTab === 'ROOMS' ? 'active' : ''}`}
                 onClick={() => handleTabChange('ROOMS')}
               >
-                <span>🏛️</span> Gestión de Salas
+                <Icon name="building" /> Gestión de salas
               </button>
             </>
           )}
         </nav>
+        <div className="sidebar-footer"><Icon name="scan" /> <span>Amusant Operations<small>Plataforma de control operativo</small></span></div>
       </aside>
 
       {/* ÁREA DE CONTENIDO PRINCIPAL */}
@@ -98,14 +101,14 @@ const MainAppContent: React.FC = () => {
             <button 
               className="hamburger-btn" 
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              title="Alternar Menú"
+              title="Alternar menú" aria-expanded={sidebarOpen} aria-label="Alternar menú"
             >
-              ☰
+              <Icon name="menu" />
             </button>
             <span style={{ fontSize: '14px', color: 'var(--text-muted)', fontWeight: 500 }}>
-              {activeTab === 'OPERATIONS' && 'Flujo Operativo de Lecturas'}
-              {activeTab === 'USERS' && 'Panel Global de Usuarios'}
-              {activeTab === 'ROOMS' && 'Administración de Salas de Casino'}
+              {activeTab === 'OPERATIONS' && 'Operaciones / Lecturas'}
+              {activeTab === 'USERS' && 'Administración / Usuarios'}
+              {activeTab === 'ROOMS' && 'Administración / Salas'}
             </span>
           </div>
 
@@ -120,24 +123,17 @@ const MainAppContent: React.FC = () => {
 
             <button 
               onClick={logout}
-              style={{
-                padding: '8px 14px',
-                backgroundColor: 'rgba(244, 63, 94, 0.15)',
-                border: '1px solid rgba(244, 63, 94, 0.3)',
-                borderRadius: '8px',
-                color: '#f43f5e',
-                cursor: 'pointer',
-                fontWeight: 600,
-                fontSize: '13px'
-              }}
+              className="logout-btn"
+              aria-label="Cerrar sesión"
             >
-              Cerrar Sesión
+              <Icon name="logout" /> <span>Salir</span>
             </button>
           </div>
         </header>
 
         {/* CUERPO ADAPTABLE DE LA PÁGINA */}
         <main className="content-body">
+          {activeTab === 'OPERATIONS' && <div className="workflow-steps" aria-label="Flujo de lectura">{['Seleccionar sala', 'Seleccionar máquina', 'Registrar lectura'].map((label, index) => <span key={label} className={index === (selectedMachineId ? 2 : selectedRoomId ? 1 : 0) ? 'current' : index < (selectedMachineId ? 2 : selectedRoomId ? 1 : 0) ? 'complete' : ''}><b>{index + 1}</b>{label}</span>)}</div>}
           {activeTab === 'USERS' && isAdmin && <UserManagement />}
           {activeTab === 'ROOMS' && isAdmin && <RoomManagement />}
           {activeTab === 'OPERATIONS' && (
@@ -172,9 +168,9 @@ function App() {
         position="top-right"
         toastOptions={{
           style: {
-            background: '#161b26',
-            color: '#f8fafc',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            background: '#ffffff',
+            color: '#202d3d',
+            border: '1px solid #dce4eb',
             borderRadius: '8px',
           },
         }}

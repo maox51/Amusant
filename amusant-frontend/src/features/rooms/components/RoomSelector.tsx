@@ -1,3 +1,4 @@
+import Icon from '../../../components/Icon';
 import React from 'react';
 import { useRooms } from '../hooks/useRooms';
 
@@ -13,26 +14,26 @@ const RoomSelector: React.FC<RoomSelectorProps> = ({onSelectRoom }) => {
 
     return (
         <div className='room-selector-container'>
-            <h2>Seleccione la sala a cargo</h2>
-            <p>A continuacion se muestran las salas asignadas a su perfil:</p>
+            <div className="eyebrow">OPERACIONES</div><h2>Salas asignadas <span className="count-tag">{rooms.length}</span></h2>
+            <p>Seleccione una sala para consultar sus máquinas y registrar una lectura.</p>
 
             <div className='rooms-grid'>
                 {rooms.map((room) => (
-                    <div
+                    <button type="button"
                     key={room.id}
                     className='room-card'
                     onClick={() => onSelectRoom(room.id)}
                     >
                     
-                        <h3>{room.nombre}</h3>
-                        <p>{room.ubicacion}</p>
-                        <span className='bagde'>
-                            {room.total_maquina} Maquinas intaladas
+                        <div className="card-top"><span className="card-icon"><Icon name="building" /></span><Icon name="arrow" /></div><h3>{room.nombre}</h3>
+                        <p><Icon name="pin" /> {room.ubicacion}</p>
+                        <span className='badge'>
+                            {room.total_maquina} máquinas instaladas
                         </span>
-                    </div>
+                    </button>
                 ))}
                 {rooms.length === 0 && (
-                    <p>No tiene ninguna sala asignada</p>
+                    <div className="empty-state"><Icon name="building" /><h3>No hay salas asignadas</h3><p>Las salas asignadas a su perfil aparecerán aquí.</p></div>
                 )}                
 
             </div>
