@@ -47,7 +47,7 @@ export default function OperationsDashboard({ onCapture, onOpenReading }: { onCa
       setMachineOptions(response.data.machines);
       setTimezone(response.data.timezone);
     }).catch((failure: unknown) => {
-      if (!controller.signal.aborted) setError(apiError(failure, 'No se pudo cargar el panorama operativo.'));
+      if (!controller.signal.aborted) setError(apiError(failure, 'No se pudo cargar el Escritorio.'));
     });
     return () => controller.abort();
   }, [days, room, machine, revision]);
@@ -79,7 +79,7 @@ export default function OperationsDashboard({ onCapture, onOpenReading }: { onCa
     <section className="operations-dashboard" aria-labelledby="dashboard-title">
       <header className="dashboard-header">
         <div>
-          <h1 id="dashboard-title">Panorama operativo</h1>
+          <h1 id="dashboard-title">Escritorio</h1>
           <p>{data?.scope === 'personal' ? 'Tus lecturas y máquinas activas en las salas asignadas.' : 'Cobertura de máquinas y seguimiento de lecturas por sala.'}</p>
         </div>
         <button className="btn-login compact-button capture-link" onClick={onCapture}><Icon name="scan" /> Registrar lectura</button>

@@ -68,7 +68,7 @@ const Workspace: React.FC = () => {
           <div className="nav-label">Espacio de trabajo</div>
           <button className={`sidebar-btn ${activeTab === 'DASHBOARD' ? 'active' : ''}`}
             aria-current={activeTab === 'DASHBOARD' ? 'page' : undefined} onClick={() => handleTabChange('DASHBOARD')}>
-            <Icon name="chart" /> Panorama operativo
+            <Icon name="chart" /> Escritorio
           </button>
           <button 
             className={`sidebar-btn ${activeTab === 'OPERATIONS' ? 'active' : ''}`}
@@ -127,7 +127,7 @@ const Workspace: React.FC = () => {
               <Icon name="menu" />
             </button>
             <span style={{ fontSize: '14px', color: 'var(--text-muted)', fontWeight: 500 }}>
-              {activeTab === 'DASHBOARD' && 'Operaciones / Panorama'}
+              {activeTab === 'DASHBOARD' && 'Operaciones / Escritorio'}
               {activeTab === 'RECORDS' && 'Operaciones / Registros'}
               {activeTab === 'CATALOG' && 'Administración / Catálogo'}
               {activeTab === 'OPERATIONS' && 'Operaciones / Lecturas'}
