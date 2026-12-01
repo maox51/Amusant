@@ -1,69 +1,75 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import axiosClient from '../../../api/axiosClient';
+import { apiError } from '../../../api/apiError';
 import toast from 'react-hot-toast';
 
-export interface SalaAdmin {
+type RoomFields = { nombre: string; ubicacion: string | null; descripcion: string | null };
+
+export interface SalaAdmin extends RoomFields {
   id: number;
-  nombre: string;
-  ubicacion?: string;
-  descripcion?: string;
-  total_maquinas?: number;
-  asignaciones_usuarios?: number[]; // Lista de IDs de usuarios asignados
+  total_maquinas: number;
+  asignaciones_usuarios: number[];
 }
 
-export const useRoomManagement = () => {
+export function useRoomManagement() {
   const [salas, setSalas] = useState<SalaAdmin[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
-  const fetchSalas = async () => {
+  const refreshSalas = useCallback(async () => {
+    setLoading(true);
+    setError('');
     try {
-      setLoading(true);
       const response = await axiosClient.get<SalaAdmin[]>('rooms/admin-rooms/');
       setSalas(response.data);
-    } catch (err: any) {
-      toast.error('Error al cargar la lista de salas.');
+    } catch (failure) {
+      setError(apiError(failure, 'No se pudo cargar la lista de salas.'));
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  // Carga Masiva CSV
-  const importCSV = async (file: File) => {
+  useEffect(() => { void refreshSalas(); }, [refreshSalas]);
+
+  async function importCSV(file: File) {
     const formData = new FormData();
     formData.append('file', file);
-
     try {
       const response = await axiosClient.post('rooms/admin-rooms/import-csv/', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       toast.success(response.data.detail);
-      fetchSalas();
+      await refreshSalas();
       return true;
-    } catch (err: any) {
-      const msg = err.response?.data?.detail || 'Error al procesar el archivo CSV.';
-      toast.error(msg);
+    } catch (failure) {
+      toast.error(apiError(failure, 'No se pudo importar el archivo CSV.'));
       return false;
     }
-  };
+  }
 
-  // Asignar Usuarios a Sala
-  const assignUsersToSala = async (salaId: number, userIds: number[]) => {
+  async function assignUsersToSala(room: SalaAdmin, userIds: number[]) {
     try {
-      const response = await axiosClient.post(`rooms/admin-rooms/${salaId}/assign-users/`, {
-        user_ids: userIds,
+      const response = await axiosClient.post('rooms/admin-rooms/' + room.id + '/assign-users/', {
+        user_ids: userIds, previous_user_ids: room.asignaciones_usuarios,
       });
       toast.success(response.data.detail);
-      fetchSalas();
-      return true;
-    } catch (err: any) {
-      toast.error('Error al actualizar asignaciones de la sala.');
-      return false;
+      await refreshSalas();
+    } catch (failure) {
+      await refreshSalas();
+      throw new Error(apiError(failure, 'No se pudieron guardar las asignaciones.'));
     }
-  };
+  }
 
-  useEffect(() => {
-    fetchSalas();
-  }, []);
+  async function saveRoom(id: number | undefined, data: RoomFields) {
+    try {
+      if (id === undefined) await axiosClient.post('rooms/admin-rooms/', data);
+      else await axiosClient.patch('rooms/admin-rooms/' + id + '/', data);
+      toast.success(id === undefined ? 'Sala creada.' : 'Sala actualizada.');
+      await refreshSalas();
+    } catch (failure) {
+      throw new Error(apiError(failure, 'No se pudo guardar la sala.'));
+    }
+  }
 
-  return { salas, loading, importCSV, assignUsersToSala, refreshSalas: fetchSalas };
-};
+  return { salas, loading, error, importCSV, assignUsersToSala, saveRoom, refreshSalas };
+}

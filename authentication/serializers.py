@@ -49,7 +49,7 @@ class CreateUserSerializer(serializers.ModelSerializer):
             email=validated_data.get('email', ''),
             first_name=validated_data.get('first_name', ''),
             last_name=validated_data.get('last_name', ''),
-            role=validated_data.get('role', 'AUDITOR'),
+            role=validated_data.get('role', User.AUDITOR),
             password=validated_data['password']
         )
         return user

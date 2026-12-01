@@ -1,13 +1,15 @@
-from django.shortcuts import render
+from django.db import transaction
 from rest_framework import viewsets, status
 from rest_framework.response import Response
 from .models import RegistroAuditoria, FotoAuditoria
 from rest_framework.permissions import IsAuthenticated
+from rooms.access import accessible_rooms, is_administrator
 from .serializers import RegistroAuditoriaSerializer
 
 # Create your views here.
 class LecturaMaquinaViewSet(viewsets.ModelViewSet):
     permission_classes = [IsAuthenticated]
+
     serializer_class = RegistroAuditoriaSerializer
 
     def get_queryset(self):
@@ -16,10 +18,11 @@ class LecturaMaquinaViewSet(viewsets.ModelViewSet):
         #A reading room attendant can only see their own uploaded reading history.
         queryset = RegistroAuditoria.objects.prefetch_related('fotos').select_related('maquina', 'usuario')
 
-        if user.role.upper() == 'ADMIN':
+        if is_administrator(user):
             return queryset
-        return queryset.filter(usuario=user)
+        return queryset.filter(usuario=user, maquina__sala__in=accessible_rooms(user))
     
+    @transaction.atomic
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_survey = True

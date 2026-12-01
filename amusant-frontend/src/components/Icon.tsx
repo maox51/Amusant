@@ -12,6 +12,7 @@ const paths = {
   menu: 'M4 6h16M4 12h16M4 18h16',
   logout: 'M10 3H4v18h6m4-5 4-4-4-4m-6 4h10',
   pin: 'M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
+  chart: 'M3 3v18h18M7 15l4-5 4 2 5-6',
   file: 'M6 3h8l4 4v14H6zM14 3v5h4M9 13h6m-6 4h6',
 } as const;
 

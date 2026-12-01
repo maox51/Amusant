@@ -28,7 +28,7 @@ const RoomSelector: React.FC<RoomSelectorProps> = ({onSelectRoom }) => {
                         <div className="card-top"><span className="card-icon"><Icon name="building" /></span><Icon name="arrow" /></div><h3>{room.nombre}</h3>
                         <p><Icon name="pin" /> {room.ubicacion}</p>
                         <span className='badge'>
-                            {room.total_maquina} máquinas instaladas
+                            {room.total_maquinas} máquinas instaladas
                         </span>
                     </button>
                 ))}

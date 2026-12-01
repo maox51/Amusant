@@ -16,7 +16,7 @@ export interface Sala {
     nombre: string;
     ubicacion: string;
     descripcion: string;
-    total_maquina: number;
+    total_maquinas: number;
     fecha_creacion: string;
 }
 
@@ -31,5 +31,5 @@ export interface Tragamonedas {
     };
     sala: number;
     sala_nombre: string;
-    estado: 'ACTIVA' | 'INACTIVA' | 'MANTENIMIENTO';
+    estado: 'ACTIVO' | 'INACTIVO' | 'MANTENIMIENTO';
 }

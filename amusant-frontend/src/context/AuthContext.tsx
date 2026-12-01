@@ -1,5 +1,4 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
-import axiosClient from '../api/axiosClient';
 import { type User } from '../types';
 
 interface AuthContextType {

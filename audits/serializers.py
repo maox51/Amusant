@@ -1,6 +1,7 @@
 from rest_framework import serializers
 from .models import RegistroAuditoria, FotoAuditoria
 from rooms.models import Tragamonedas
+from rooms.access import accessible_rooms
 
 class FotoAuditoriaSerializer(serializers.ModelSerializer):
     class Meta:
@@ -31,7 +32,16 @@ class RegistroAuditoriaSerializer(serializers.ModelSerializer):
 
         read_only_fields = ['usuario', 'verificacion_humana']
 
+    def get_fields(self):
+        fields = super().get_fields()
+        request = self.context.get('request')
+        if request is not None:
+            fields['maquina'].queryset = Tragamonedas.objects.filter(
+                sala__in=accessible_rooms(request.user)
+            )
+        return fields
+
     def validate_maquina(self, value):
-        if value.estado == 'INACTIVA':
-            raise serializers.ValidationError("No se puede registrar la lecturas en una máquina inactiva.")
+        if value.estado != 'ACTIVO':
+            raise serializers.ValidationError("Solo se pueden registrar lecturas en máquinas activas.")
         return value
