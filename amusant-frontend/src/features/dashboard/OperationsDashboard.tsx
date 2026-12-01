@@ -3,6 +3,7 @@ import Icon from '../../components/Icon';
 import axiosClient from '../../api/axiosClient';
 import { apiError } from '../../api/apiError';
 import { dayLabel, type DailyReading } from './dailyReading';
+import ChartErrorBoundary from './ChartErrorBoundary';
 import './dashboard.css';
 
 interface RoomOption { id: number; nombre: string }
@@ -112,7 +113,13 @@ export default function OperationsDashboard({ onCapture }: { onCapture: () => vo
           <article className="dashboard-panel activity-panel">
             <h2>Ritmo de captura</h2>
             <p>{dayLabel(data.daily[0].date)} – {dayLabel(data.daily[data.daily.length - 1].date)} · {data.timezone}</p>
-            {data.totals.readings ? <Suspense fallback={<div className="chart-empty" role="status">Cargando gráfico…</div>}><ActivityChart daily={data.daily} /></Suspense> : <div className="chart-empty">Sin lecturas en este período.</div>}
+            {data.totals.readings ? (
+              <ChartErrorBoundary>
+                <Suspense fallback={<div className="chart-empty" role="status">Cargando gráfico…</div>}>
+                  <ActivityChart daily={data.daily} />
+                </Suspense>
+              </ChartErrorBoundary>
+            ) : <div className="chart-empty">Sin lecturas en este período.</div>}
             <details className="chart-data">
               <summary>Ver datos por día</summary>
               <div className="admin-table-wrapper"><table className="admin-table"><thead><tr><th>Fecha</th><th>Lecturas</th></tr></thead>
