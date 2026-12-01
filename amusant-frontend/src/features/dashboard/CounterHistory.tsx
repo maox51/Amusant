@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import axiosClient from '../../api/axiosClient';
 import { apiError } from '../../api/apiError';
 import Icon from '../../components/Icon';
+import './dashboard.css';
 
 interface CounterReading {
   id: number;
@@ -15,6 +16,7 @@ interface CounterReading {
   verified: boolean;
 }
 interface HistoryPage {
+  timezone: string;
   count: number;
   previous: string | null;
   next: string | null;
@@ -26,16 +28,16 @@ interface Props {
   room: string;
   machine: string;
   scopeLabel: string;
-  timezone: string;
   allDates: boolean;
   setAllDates: (enabled: boolean) => void;
+  onOpenReading: (id: number) => void;
 }
 
 const endpoint = 'audits/dashboard/contadores/';
 const integer = new Intl.NumberFormat('es-NI');
 const amount = new Intl.NumberFormat('es-NI', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export default function CounterHistory({ days, room, machine, scopeLabel, timezone, allDates, setAllDates }: Props) {
+export default function CounterHistory({ days, room, machine, scopeLabel, allDates, setAllDates, onOpenReading }: Props) {
   const [page, setPage] = useState(1);
   const [data, setData] = useState<HistoryPage | null>(null);
   const [error, setError] = useState('');
@@ -46,7 +48,7 @@ export default function CounterHistory({ days, room, machine, scopeLabel, timezo
 
   const period = allDates ? 'all' : days;
   const dateTime = new Intl.DateTimeFormat('es-NI', {
-    dateStyle: 'medium', timeStyle: 'short', timeZone: timezone,
+    dateStyle: 'medium', timeStyle: 'short', timeZone: data?.timezone,
   });
 
   useEffect(() => {
@@ -104,7 +106,7 @@ export default function CounterHistory({ days, room, machine, scopeLabel, timezo
       <header className="counter-history-header">
         <div>
           <h2 id="counter-history-title">Historial de contadores</h2>
-          <p>{scopeLabel} · {allDates ? 'Todo el historial' : 'Últimos ' + days + ' días'} · {timezone}</p>
+          <p>{scopeLabel} · {allDates ? 'Todo el historial' : 'Últimos ' + days + ' días'}{data && ' · ' + data.timezone}</p>
         </div>
         <button className="btn-login compact-button capture-link" disabled={exporting || !data?.count} onClick={exportExcel}>
           <Icon name="file" /> {exporting ? 'Preparando Excel…' : 'Exportar a Excel'}
@@ -137,7 +139,10 @@ export default function CounterHistory({ days, room, machine, scopeLabel, timezo
               {!data.count && <tr><td className="table-empty" colSpan={8}>No hay lecturas para los filtros seleccionados.</td></tr>}
               {data.results.map((reading) => <tr key={reading.id}>
                 <td><time dateTime={reading.date}>{dateTime.format(new Date(reading.date))}</time></td>
-                <td>{reading.room}</td><td><strong>{reading.machine}</strong></td>
+                <td>{reading.room}</td><td><strong>{reading.machine}</strong>
+                  <button type="button" className="record-detail-link" onClick={() => onOpenReading(reading.id)}
+                    aria-label={'Ver registro ' + reading.id + ' de la máquina ' + reading.machine}>Ver detalle</button>
+                </td>
                 <td className="counter-value">{amount.format(Number(reading.coin_in))}</td>
                 <td className="counter-value">{amount.format(Number(reading.coin_out))}</td>
                 <td className="counter-value">{amount.format(Number(reading.jackpot))}</td>

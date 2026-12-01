@@ -11,9 +11,11 @@ import './index.css';
 import Icon from './components/Icon';
 
 const OperationsDashboard = lazy(() => import('./features/dashboard/OperationsDashboard'));
+const RecordsView = lazy(() => import('./features/records/RecordsView'));
+const ReadingDetail = lazy(() => import('./features/records/ReadingDetail'));
 const MachineCatalog = lazy(() => import('./features/admin/components/MachineCatalog'));
 
-type ActiveTab = 'DASHBOARD' | 'OPERATIONS' | 'USERS' | 'ROOMS' | 'CATALOG';
+type ActiveTab = 'DASHBOARD' | 'RECORDS' | 'OPERATIONS' | 'USERS' | 'ROOMS' | 'CATALOG';
 
 const MainAppContent: React.FC = () => {
   const { isAuthenticated, loading, user } = useAuth();
@@ -29,6 +31,7 @@ const Workspace: React.FC = () => {
   
   // Estado de la pestaña activa
   const [activeTab, setActiveTab] = useState<ActiveTab>('DASHBOARD');
+  const [recordId, setRecordId] = useState<number | null>(null);
 
   // Estados del flujo operativo
   const [selectedRoomId, setSelectedRoomId] = useState<number | null>(null);
@@ -38,6 +41,7 @@ const Workspace: React.FC = () => {
 
   const handleTabChange = (tab: ActiveTab) => {
     setActiveTab(tab);
+    setRecordId(null);
     setSelectedMachineId(null);
     // En pantallas pequeñas se cierra el menú automáticamente al seleccionar una opción
     if (window.innerWidth < 768) {
@@ -72,6 +76,11 @@ const Workspace: React.FC = () => {
               onClick={() => handleTabChange('OPERATIONS')}
           >
             <Icon name="scan" /> Lecturas de contadores
+          </button>
+
+          <button className={`sidebar-btn ${activeTab === 'RECORDS' ? 'active' : ''}`}
+            aria-current={activeTab === 'RECORDS' ? 'page' : undefined} onClick={() => handleTabChange('RECORDS')}>
+            <Icon name="file" /> Registros de auditoría
           </button>
 
           {isAdmin && (
@@ -119,6 +128,7 @@ const Workspace: React.FC = () => {
             </button>
             <span style={{ fontSize: '14px', color: 'var(--text-muted)', fontWeight: 500 }}>
               {activeTab === 'DASHBOARD' && 'Operaciones / Panorama'}
+              {activeTab === 'RECORDS' && 'Operaciones / Registros'}
               {activeTab === 'CATALOG' && 'Administración / Catálogo'}
               {activeTab === 'OPERATIONS' && 'Operaciones / Lecturas'}
               {activeTab === 'USERS' && 'Administración / Usuarios'}
@@ -148,7 +158,8 @@ const Workspace: React.FC = () => {
         {/* CUERPO ADAPTABLE DE LA PÁGINA */}
         <main className="content-body">
           <Suspense fallback={<p role="status">Cargando módulo…</p>}>
-            {activeTab === 'DASHBOARD' && <OperationsDashboard onCapture={() => handleTabChange('OPERATIONS')} />}
+            {activeTab === 'DASHBOARD' && <OperationsDashboard onCapture={() => handleTabChange('OPERATIONS')} onOpenReading={setRecordId} />}
+            {activeTab === 'RECORDS' && <RecordsView onOpenReading={setRecordId} />}
             {activeTab === 'CATALOG' && isAdmin && <MachineCatalog />}
           </Suspense>
           {activeTab === 'OPERATIONS' && <div className="workflow-steps" aria-label="Flujo de lectura">{['Seleccionar sala', 'Seleccionar máquina', 'Registrar lectura'].map((label, index) => <span key={label} className={index === (selectedMachineId ? 2 : selectedRoomId ? 1 : 0) ? 'current' : index < (selectedMachineId ? 2 : selectedRoomId ? 1 : 0) ? 'complete' : ''}><b>{index + 1}</b>{label}</span>)}</div>}
@@ -175,6 +186,9 @@ const Workspace: React.FC = () => {
           )}
         </main>
       </div>
+      {recordId !== null && <Suspense fallback={<p className="visually-hidden" role="status">Abriendo registro…</p>}>
+        <ReadingDetail key={recordId} id={recordId} onClose={() => setRecordId(null)} />
+      </Suspense>}
     </div>
   );
 };

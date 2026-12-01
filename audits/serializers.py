@@ -35,6 +35,7 @@ class RegistroAuditoriaSerializer(MachineScopeMixin, serializers.ModelSerializer
 
     fotos = FotoAuditoriaSerializer(many=True, read_only=True)
     
+    sala_nombre = serializers.CharField(source='maquina.sala.nombre', read_only=True)
     maquina_codigo = serializers.CharField(source='maquina.numero_maquina', read_only=True)
     encargado_username = serializers.CharField(source='usuario.username', read_only=True)
 
@@ -44,6 +45,7 @@ class RegistroAuditoriaSerializer(MachineScopeMixin, serializers.ModelSerializer
             'id',
             'maquina',
             'maquina_codigo',
+            'sala_nombre',
             'usuario',
             'encargado_username',
             'fecha_hora',

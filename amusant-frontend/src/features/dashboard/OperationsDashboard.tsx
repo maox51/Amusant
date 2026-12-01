@@ -24,7 +24,7 @@ const ActivityChart = lazy(() => import('./ActivityChart'));
 const periods = [7, 30, 90] as const;
 const number = new Intl.NumberFormat('es-NI');
 
-export default function OperationsDashboard({ onCapture }: { onCapture: () => void }) {
+export default function OperationsDashboard({ onCapture, onOpenReading }: { onCapture: () => void; onOpenReading: (id: number) => void }) {
   const [days, setDays] = useState<number>(30);
   const [room, setRoom] = useState('');
   const [machine, setMachine] = useState('');
@@ -128,7 +128,7 @@ export default function OperationsDashboard({ onCapture }: { onCapture: () => vo
         </div>
 
         <CounterHistory key={[days, room, machine].join(':')} days={days} room={room} machine={machine}
-          scopeLabel={scopeLabel} timezone={data.timezone} allDates={allDates} setAllDates={setAllDates} />
+          scopeLabel={scopeLabel} allDates={allDates} setAllDates={setAllDates} onOpenReading={onOpenReading} />
         <div className="dashboard-grid">
           <article className="dashboard-panel activity-panel">
             <h2>Ritmo de captura</h2>

@@ -49,3 +49,7 @@ En el formato de pantalla azul con etiquetas en plural, el caso de regresión co
 En **Panorama operativo**, selecciona una sala para explorar sus máquinas. Selecciona una máquina para filtrar los indicadores y el historial, o elige **Todas las máquinas de la sala** para consultar las lecturas de la sala completa. El historial usa el período del panorama y permite ampliarlo con **Incluir todo el historial**.
 
 **Exportar a Excel** descarga todas las lecturas que coinciden con el historial filtrado, incluidas las de otras páginas. El archivo conserva los códigos de máquina como texto y los contadores como números con dos decimales. La API aplica los mismos permisos a la tabla y a la descarga.
+
+Los períodos del panorama, las fechas del historial y las celdas de Excel usan la hora de Nicaragua (`America/Managua`, UTC−6). Las lecturas existentes se muestran en esa zona a partir del mismo instante almacenado.
+
+En el menú **Registros de auditoría** o en la tabla del panorama, pulsa **Ver detalle** para comparar los contadores, la verificación y las fotos adjuntas. Abre **Ampliar imagen** para revisar la evidencia con más detalle. Las fotos se consultan con los mismos permisos que la lectura.

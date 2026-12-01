@@ -27,7 +27,7 @@ class CounterHistoryView(APIView):
             'id', 'fecha_hora', 'coin_in', 'coin_out', 'jackpot', 'verificacion_humana',
             'maquina__numero_maquina', 'maquina__sala__nombre', 'usuario__username',
         ), request, view=self)
-        return paginator.get_paginated_response([
+        response = paginator.get_paginated_response([
             {
                 'id': row['id'], 'date': row['fecha_hora'], 'room': row['maquina__sala__nombre'],
                 'machine': row['maquina__numero_maquina'], 'auditor': row['usuario__username'],
@@ -36,6 +36,8 @@ class CounterHistoryView(APIView):
             }
             for row in page
         ])
+        response.data['timezone'] = str(scope.timezone)
+        return response
 
 
 class CounterExportView(APIView):

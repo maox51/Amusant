@@ -2,7 +2,11 @@ import logging
 
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Prefetch
+from django.http import FileResponse, Http404
+from django.shortcuts import get_object_or_404
 from openai import OpenAIError
+from PIL import Image
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.throttling import UserRateThrottle
@@ -32,12 +36,37 @@ class LecturaMaquinaViewSet(viewsets.ModelViewSet):
         user = self.request.user
 
         #A reading room attendant can only see their own uploaded reading history.
-        queryset = RegistroAuditoria.objects.prefetch_related('fotos').select_related('maquina', 'usuario')
+        queryset = RegistroAuditoria.objects.prefetch_related(
+            Prefetch('fotos', queryset=FotoAuditoria.objects.order_by('pk'))
+        ).select_related('maquina__sala', 'usuario')
 
         if is_administrator(user):
             return queryset
         return queryset.filter(usuario=user, maquina__sala__in=accessible_rooms(user))
     
+    @action(detail=True, methods=['get'], url_path=r'fotos/(?P<photo_id>[0-9]+)')
+    def photo(self, request, pk=None, photo_id=None):
+        reading = self.get_object()
+        photo = get_object_or_404(reading.fotos, pk=photo_id)
+        if not photo.imgen:
+            raise Http404
+        storage, name = photo.imgen.storage, photo.imgen.name
+        content_types = {
+            'JPEG': 'image/jpeg', 'PNG': 'image/png', 'WEBP': 'image/webp',
+            'GIF': 'image/gif', 'BMP': 'image/bmp',
+        }
+        try:
+            with storage.open(name, 'rb') as probe, Image.open(probe) as image:
+                content_type = content_types.get(image.format)
+            if not content_type:
+                raise Http404
+            response = FileResponse(storage.open(name, 'rb'), content_type=content_type)
+        except (OSError, Image.DecompressionBombError) as error:
+            raise Http404 from error
+        response['Cache-Control'] = 'private, no-store'
+        response['X-Content-Type-Options'] = 'nosniff'
+        return response
+
     @action(detail=False, methods=['post'], url_path='extract-meters',
             throttle_classes=[MeterExtractionThrottle])
     def extract(self, request):
