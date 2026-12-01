@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from rest_framework import serializers
 from .models import RegistroAuditoria, FotoAuditoria
 from rooms.models import Tragamonedas
@@ -8,7 +10,29 @@ class FotoAuditoriaSerializer(serializers.ModelSerializer):
         model = FotoAuditoria
         fields = [ 'id', 'imgen', 'fecha_subida']
 
-class RegistroAuditoriaSerializer(serializers.ModelSerializer):
+class MachineScopeMixin:
+    def get_fields(self):
+        fields = super().get_fields()
+        request = self.context.get('request')
+        if request is not None:
+            fields['maquina'].queryset = Tragamonedas.objects.filter(
+                sala__in=accessible_rooms(request.user)
+            )
+        return fields
+
+    def validate_maquina(self, value):
+        if value.estado != 'ACTIVO':
+            raise serializers.ValidationError("Solo se pueden registrar lecturas en máquinas activas.")
+        return value
+
+
+class MeterPhotoSerializer(MachineScopeMixin, serializers.Serializer):
+    maquina = serializers.PrimaryKeyRelatedField(queryset=Tragamonedas.objects.none())
+
+
+class RegistroAuditoriaSerializer(MachineScopeMixin, serializers.ModelSerializer):
+    contadores_revisados = serializers.BooleanField(write_only=True, required=False)
+
     fotos = FotoAuditoriaSerializer(many=True, read_only=True)
     
     maquina_codigo = serializers.CharField(source='maquina.numero_maquina', read_only=True)
@@ -28,20 +52,10 @@ class RegistroAuditoriaSerializer(serializers.ModelSerializer):
             'jackpot',
             'fotos',
             'verificacion_humana',
+            'contadores_revisados',
         ]
 
         read_only_fields = ['usuario', 'verificacion_humana']
-
-    def get_fields(self):
-        fields = super().get_fields()
-        request = self.context.get('request')
-        if request is not None:
-            fields['maquina'].queryset = Tragamonedas.objects.filter(
-                sala__in=accessible_rooms(request.user)
-            )
-        return fields
-
-    def validate_maquina(self, value):
-        if value.estado != 'ACTIVO':
-            raise serializers.ValidationError("Solo se pueden registrar lecturas en máquinas activas.")
-        return value
+        extra_kwargs = {
+            field: {'min_value': Decimal('0')} for field in ('coin_in', 'coin_out', 'jackpot')
+        }

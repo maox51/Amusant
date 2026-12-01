@@ -1,7 +1,8 @@
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import Icon from '../../../components/Icon';
-import React from 'react';
-import toast from 'react-hot-toast'; // Importamos toast
-import { useCaptureReading } from '../hooks/useCaptureReading';
+import { meterFields, useCaptureReading } from '../hooks/useCaptureReading';
+import './readingForm.css';
 
 interface ReadingFormProps {
   machineId: number;
@@ -9,139 +10,120 @@ interface ReadingFormProps {
   onSuccess: () => void;
 }
 
-const ReadingForm: React.FC<ReadingFormProps> = ({ machineId, onBack, onSuccess }) => {
-  const {
-    coinIn, setCoinIn,
-    coinOut, setCoinOut,
-    jackpot, setJackpot,
-    observaciones, setObservaciones,
-    images, handleImageChange, removeImage,
-    loading, error, handleSubmitReading
-  } = useCaptureReading(machineId, async () => {
-    toast.success('✓ Lectura y evidencias guardadas con éxito', { duration: 4000 });
+function PhotoPreview({ file, number, disabled, onRemove }: {
+  file: File; number: number; disabled: boolean; onRemove: () => void;
+}) {
+  const [url, setUrl] = useState('');
+  useEffect(() => {
+    const preview = URL.createObjectURL(file);
+    setUrl(preview);
+    return () => URL.revokeObjectURL(preview);
+  }, [file]);
+
+  return <div className="reading-photo">
+    <div className="image-preview-card">
+      {url && <a href={url} target="_blank" rel="noreferrer" aria-label={'Ampliar foto ' + number}>
+        <img src={url} alt={'Foto ' + number} />
+      </a>}
+      <button type="button" className="btn-remove-img" aria-label={'Quitar foto ' + number}
+        onClick={onRemove} disabled={disabled}>×</button>
+    </div>
+    <small>Foto {number} · toca para ampliar</small>
+  </div>;
+}
+
+const statusLabels = {
+  missing: 'No se encontró la fila en las fotos.',
+  unclear: 'La etiqueta o el valor no se pudo confirmar. Revisa la foto o toma otra.',
+  conflict: 'Las fotos muestran valores distintos. Revisa cuál corresponde a esta lectura.',
+};
+
+export default function ReadingForm({ machineId, onBack, onSuccess }: ReadingFormProps) {
+  const capture = useCaptureReading(machineId, () => {
+    toast.success('Lectura y evidencias guardadas.');
     onSuccess();
   });
 
   return (
     <div className="capture-container">
-      <button className="btn-back" onClick={onBack} style={{ marginBottom: '16px' }}>
-        <Icon name="back" /> Volver a máquinas
-      </button>
-
-      <div className="eyebrow">CAPTURA DE LECTURA</div><h2>Registro de contadores <span className="count-tag">ID {machineId}</span></h2>
-      <p style={{ color: 'var(--text-muted)', marginBottom: '24px' }}>
-        Ingrese con precisión los valores de los contadores e inserte las evidencias fotográficas.
-      </p>
-
-      <form onSubmit={handleSubmitReading}>
-        {error && <div className="login-error-alert">{error}</div>}
-
-        <div className="capture-grid">
-          <div className="section-heading full-width"><h3>Valores de contadores</h3><p>Complete los tres campos requeridos.</p></div>
-          <div className="form-group">
-            <label htmlFor="coinIn">Coin In (Introducido)</label>
-            <input
-              id="coinIn"
-              type="number"
-              step="0.01"
-              placeholder="0.00"
-              value={coinIn}
-              onChange={(e) => setCoinIn(e.target.value)}
-              disabled={loading}
-              required
-            />
+      <button className="btn-back" onClick={onBack}><Icon name="back" /> Volver a máquinas</button>
+      <h2>Registro de contadores <span className="count-tag">ID {machineId}</span></h2>
+      <form onSubmit={capture.submit} className="reading-form">
+        <section className="reading-evidence" aria-labelledby="evidence-heading">
+          <div className="section-heading">
+            <h3 id="evidence-heading">Evidencias fotográficas</h3>
+            <p>Acerca la cámara a la pantalla de totales. Incluye las etiquetas y sus valores en la misma foto, sin reflejos.</p>
           </div>
-
-          <div className="form-group">
-            <label htmlFor="coinOut">Coin Out (Pagado)</label>
-            <input
-              id="coinOut"
-              type="number"
-              step="0.01"
-              placeholder="0.00"
-              value={coinOut}
-              onChange={(e) => setCoinOut(e.target.value)}
-              disabled={loading}
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="jackpot">Jackpot (Premio Mayor)</label>
-            <input
-              id="jackpot"
-              type="number"
-              step="0.01"
-              placeholder="0.00"
-              value={jackpot}
-              onChange={(e) => setJackpot(e.target.value)}
-              disabled={loading}
-              required
-            />
-          </div>
-
-          <div className="form-group full-width">
-            <label htmlFor="observaciones">Observaciones Técnicas (Opcional)</label>
-            <textarea
-              id="observaciones"
-              className="form-control"
-              placeholder="Ej: Cristal de contadores con rayones leves..."
-              value={observaciones}
-              onChange={(e) => setObservaciones(e.target.value)}
-              disabled={loading}
-            />
-          </div>
-
-          {/* Carga de Imágenes con Previsualización Real */}
-          <div className="form-group full-width">
-            <label>Evidencias Fotográficas</label>
-            <label className="file-upload-zone" htmlFor="file-input">
-              <span className="card-icon"><Icon name="camera" /></span>
-              <strong>Tomar o adjuntar fotografías</strong><small>Seleccione imágenes de los contadores · {images.length} adjuntas</small>
-              <input
-                id="file-input"
-                type="file"
-                accept="image/*"
-                capture="environment"
-                multiple
-                onChange={handleImageChange}
-                className="visually-hidden"
-                disabled={loading}
-              />
+          <div className="reading-photo-controls">
+            <label className="file-upload-zone" htmlFor="meter-camera">
+              <Icon name="camera" /><strong>Tomar foto</strong>
+              <input id="meter-camera" type="file" accept="image/*"
+                capture="environment" onChange={capture.addImages} className="visually-hidden" disabled={capture.busy} />
             </label>
-
-            {/* Galería de Miniautras / Thumbnails en Vivo */}
-            {images.length > 0 && (
-              <div className="preview-gallery">
-                {images.map((file, idx) => (
-                  <div key={idx} className="image-preview-card">
-                    <img src={URL.createObjectURL(file)} alt={`Foto ${idx + 1}`} />
-                    <button
-                      type="button"
-                      className="btn-remove-img" aria-label={`Quitar foto ${idx + 1}`}
-                      onClick={() => removeImage(idx)}
-                      disabled={loading}
-                    >
-                      ✕
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
+            <label className="file-upload-zone" htmlFor="meter-gallery">
+              <Icon name="file" /><strong>Adjuntar fotos</strong>
+              <input id="meter-gallery" type="file" accept="image/jpeg,image/png,image/webp"
+                multiple onChange={capture.addImages} className="visually-hidden" disabled={capture.busy} />
+            </label>
           </div>
-        </div>
+          <small>{capture.images.length} de 4 fotos · JPEG, PNG o WebP</small>
+          {capture.images.length > 0 && <div className="preview-gallery">
+            {capture.images.map((file, index) => <PhotoPreview key={index} file={file} number={index + 1}
+              disabled={capture.busy} onRemove={() => capture.removeImage(index)} />)}
+          </div>}
+          <div className="reading-ai-actions">
+            <button type="button" className="btn-login compact-button" onClick={capture.analyze}
+              disabled={capture.busy || !capture.images.length}>
+              {capture.analyzing ? 'Analizando fotos…' : capture.suggestions ? 'Volver a analizar con IA' : 'Extraer contadores con IA'}
+            </button>
+            <p aria-live="polite">{capture.analyzing ? 'Leyendo etiquetas y comparando valores…' :
+              capture.suggestions ? 'Análisis listo. Revisa las sugerencias antes de usarlas.' :
+                'Puedes usar la IA o ingresar los valores manualmente.'}</p>
+          </div>
+          {capture.analysisError && <div className="error-alert" role="alert">{capture.analysisError}</div>}
+        </section>
 
-        <button
-          type="submit"
-          className="btn-login"
-          style={{ marginTop: '24px' }}
-          disabled={loading}
-        >
-          {loading ? 'Guardando Registro en Servidor...' : 'Finalizar y Guardar Lectura'}
+        <section className="reading-meters" aria-labelledby="meter-heading">
+          <div className="section-heading"><h3 id="meter-heading">Valores de contadores</h3>
+            <p>Verifica los dígitos y decimales en la evidencia.</p></div>
+          <div className="capture-grid">
+            {meterFields.map(({ id, label }) => {
+              const suggestion = capture.suggestions?.[id];
+              const inputId = { coin_in: 'coinIn', coin_out: 'coinOut', jackpot: 'jackpot' }[id];
+              return <div className="form-group" key={id}>
+                <label htmlFor={inputId}>{label}</label>
+                <input id={inputId} type="number" inputMode="decimal" min="0" max="99999999.99" step="0.01"
+                  placeholder="0.00" value={capture.values[id]} disabled={capture.busy}
+                  onChange={(event) => capture.editCounter(id, event.target.value)} required />
+                {suggestion && <div className="meter-suggestion" data-status={suggestion.status}>
+                  {suggestion.status === 'suggested' ? <strong>Sugerencia · {suggestion.value}</strong> :
+                    <p>{statusLabels[suggestion.status]}</p>}
+                  {suggestion.evidence.length > 0 && <ul>{suggestion.evidence.map((evidence) =>
+                    <li key={evidence.photo}>Foto {evidence.photo} · {evidence.label} · {evidence.text}</li>,
+                  )}</ul>}
+                  {suggestion.value !== null && <button type="button" className="btn-back"
+                    onClick={() => capture.useSuggestion(id)} disabled={capture.busy}
+                    aria-label={'Usar sugerencia de ' + label}>Usar valor</button>}
+                </div>}
+              </div>;
+            })}
+          </div>
+          {capture.images.length > 0 && <label className="reading-confirmation">
+            <input type="checkbox" checked={capture.reviewed} required={capture.needsReview}
+              disabled={capture.busy}
+              onChange={(event) => capture.setReviewed(event.target.checked)} />
+            <span>Confirmo que cotejé los tres contadores con las fotos.</span>
+          </label>}
+        </section>
+
+        <label className="form-group">Observaciones técnicas (opcional)
+          <textarea name="observaciones" disabled={capture.busy} />
+        </label>
+        {capture.error && <div className="error-alert" role="alert">{capture.error}</div>}
+        <button type="submit" className="btn-login" disabled={capture.busy}>
+          {capture.loading ? 'Guardando lectura…' : 'Finalizar y Guardar Lectura'}
         </button>
       </form>
     </div>
   );
-};
-
-export default ReadingForm;
+}

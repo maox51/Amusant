@@ -3,6 +3,7 @@ import { isAxiosError } from 'axios';
 const labels: Record<string, string> = {
   nombre: 'Nombre', ubicacion: 'Ubicación', descripcion: 'Descripción',
   numero_maquina: 'Código de máquina', tipo_maquina: 'Tipo', sala: 'Sala', estado: 'Estado',
+  coin_in: 'Coin In', coin_out: 'Coin Out', jackpot: 'Jackpot',
   user_ids: 'Personal', previous_user_ids: 'Asignaciones',
 };
 
